@@ -6,7 +6,7 @@ import {
   ApiOutlined,
   ThunderboltOutlined
 } from '@ant-design/icons'
-import { EChartsChart } from '@yuku123/z-frontend-common/ui/echarts'
+import { EChartsChart } from '@yuku123/z-frontend-chart/echarts'
 import { ErrorState, GradientStatCard, LoadingState } from '@yuku123/z-frontend-common/ui'
 import dayjs from 'dayjs'
 import { getDashboardOverview, listServices } from '../../api'

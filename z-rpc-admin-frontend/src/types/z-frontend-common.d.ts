@@ -92,7 +92,7 @@ declare module '@yuku123/z-frontend-common/ui' {
   } & Omit<TagProps, 'children'>): ReactNode
 }
 
-declare module '@yuku123/z-frontend-common/ui/echarts' {
+declare module '@yuku123/z-frontend-chart/echarts' {
   import type { CSSProperties } from 'react'
 
   /** echarts 安全包装: 自动 init/dispose + ResizeObserver 自适应 */

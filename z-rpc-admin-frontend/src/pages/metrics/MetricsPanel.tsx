@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Card, Row, Col, Select } from 'antd'
-import { EChartsChart } from '@yuku123/z-frontend-common/ui/echarts'
+import { EChartsChart } from '@yuku123/z-frontend-chart/echarts'
 import { ErrorState, LoadingState } from '@yuku123/z-frontend-common/ui'
 import dayjs from 'dayjs'
 import { listServices, getServiceMetrics } from '../../api'
