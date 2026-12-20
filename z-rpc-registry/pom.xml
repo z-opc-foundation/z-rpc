@@ -13,8 +13,7 @@
 
     <artifactId>z-rpc-registry</artifactId>
     <name>z-rpc :: registry</name>
-    <description>Registry center: in-memory, multi-registry, RegistryDirectory.
-        (z-config 适配暂时注释,等 z-config 上 Central 后再加回来)</description>
+    <description>Registry center: in-memory, z-config naming adapter, multi-registry, RegistryDirectory.</description>
 
     <url>https://github.com/yuku123/z-rpc</url>
     <licenses>
@@ -58,19 +57,13 @@
             <groupId>io.github.yuku123</groupId>
             <artifactId>z-rpc-api</artifactId>
         </dependency>
-        <!-- z-config 适配: 暂时注释 (依赖未发布的 com.zifang:z-config-*) -->
-        <!--
+        <!-- z-config Naming 适配（ZConfigRegistry）：z-config 1.0.12 已上 Central，
+             client 版本由父链 z-boot-parent DM 按 ${z-config.version} 下发；
+             z-config-common（1.0.12）经 client 传递进来，不单独声明。 -->
         <dependency>
             <groupId>io.github.yuku123</groupId>
             <artifactId>z-config-client</artifactId>
-            <version>${z-config.version}</version>
         </dependency>
-        <dependency>
-            <groupId>io.github.yuku123</groupId>
-            <artifactId>z-config-common</artifactId>
-            <version>${z-config.version}</version>
-        </dependency>
-        -->
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-api</artifactId>

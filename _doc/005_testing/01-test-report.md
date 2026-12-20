@@ -654,7 +654,7 @@ URL 解析轮四条，前三条都是**量具自己**的账：
 
 19. **N52（引用尺轮收尾坐实，只建了一半）：文档"转述出去的数"这一族，本轮只给 README 的**指针计数**配了尺，**用例条数**那一族仍然零尺**。机械事实（本轮现量）：README 与本报告开头那句"当前读数"写着 `545 条用例 = 反应堆 533 + admin 12`，这两个数没有任何自动化会去读 —— 它的真值只活在一次全量构建之后的 `target/surefire-reports` 里，而契约测试分不清"全量跑留下的 42 份报告"和"`-Dtest=` 过滤跑剩下的半套"，硬断言会在过滤跑时假红；本轮就为此付过一次学费（`-Dtest` 用 `+` 分隔时 `Tests run:` 行数是 **0** 而构建报 SUCCESS，见 §13.2 第 6 条）。所以这轮用的是土办法：收尾那次全量跑**之前**先抄 README / 报告 / 尺三份 md5，跑完再抄一遍，两遍同值才敢说"这个 545 量的是最终字节"（口径见 §13.4）。同一把 `countsQuotedInReportMatchRecompute` 能管"README 指针计数"，正是因为那一族的真值不依赖构建产物、当场就能重数。**要你定的**：要么给 surefire 报告加一层"这是一次全量"的自证（例如同时要求 `有报告的模块数 == 14` 且"各类计数之和 == 盘上标注数"，两条都成立才让这把尺上岗），要么接受"用例条数"永远由人手抄、并且每次抄都按 §12.8 那样先抄字节。前者约半天，代价是把这条尺变成依赖构建产物的尺（在 IDE 里单独跑它会红，得在消息里写清楚为什么）。
 
-20. **N53（引用尺轮收尾坐实，是一支"方向朝绿的注入"量出来的）：管 § 小节号与缺陷编号的那把尺只读 README，不读报告正文** —— 也就是说本报告里指错一个 § 号，今天没有任何用例会说。机械事实（两支注入跑的是 §13.8 开头点明的同一版字节 `dc2bc1e9…`，见 §13.8）：把 §13.5 那一格里指向本文档自己小节的 `§13.7` 改成当时不存在的 `§13.8` ⇒ `Tests run: 25` 全绿、`MVN_RC=0`；把 §13.1 表格里那一格的 `countsQuotedInReportMatchRecompute`（:1661）改成（:1595） ⇒ 同一条命令红，`lineCitationsInDocsPointAtTheirOwnDeclarations:1512` 点名"不是声明行"并带出真行号。差别在尺的输入：前一把把自己的输入写成 prose(readme)，后一把是 report + readme。两边的分母（含 `§` 的行数、A/B 两形行号指针的处数）不写在这一条里 —— 它随报告加长而漂，现场重数的口径与读数见 §13.8；这里只留一句结论：README 那一侧的 § 引用是全覆盖的，报告正文这一侧是**一行都不被读**的。**没顺手扩**：把输入换成两份文档的话，按尺自己的正则对报告全文手工复算会点出 **2** 处落不下去，红的都不是主张而是引述 —— §13.3 台账 m03 那一格写着 `§9.4 → §9.40`，那个假号正是被记账的变异本身。要扩就得先有"引述一个假号不算主张"的豁免形状，而那与 §13.1 那把"豁免口自证"是同一族活。**这一条不需要你拍板方向**，需要承认的是：N52 那句"转述出去的数没有尺"要扩成"转述出去的指针也没有全尺"，而 §13.7 初稿里那句"本节的 § 指针是被机器核对过的"就是这条边界抓出来的假话（已经改对，见 §13.8 末）。
+20. **N53（引用尺轮收尾坐实，是一支"方向朝绿的注入"量出来的）：管 § 小节号与缺陷编号的那把尺只读 README，不读报告正文** —— 也就是说本报告里指错一个 § 号，今天没有任何用例会说。机械事实（两支注入跑的是 §13.8 开头点明的同一版字节 `dc2bc1e9…`，见 §13.8）：把 §13.5 那一格里指向本文档自己小节的 `§13.7` 改成当时不存在的 `§13.8` ⇒ `Tests run: 25` 全绿、`MVN_RC=0`；把 §13.1 表格里那一格的 `countsQuotedInReportMatchRecompute`（:1663）改成（:1595） ⇒ 同一条命令红，`lineCitationsInDocsPointAtTheirOwnDeclarations:1512` 点名"不是声明行"并带出真行号。差别在尺的输入：前一把把自己的输入写成 prose(readme)，后一把是 report + readme。两边的分母（含 `§` 的行数、A/B 两形行号指针的处数）不写在这一条里 —— 它随报告加长而漂，现场重数的口径与读数见 §13.8；这里只留一句结论：README 那一侧的 § 引用是全覆盖的，报告正文这一侧是**一行都不被读**的。**没顺手扩**：把输入换成两份文档的话，按尺自己的正则对报告全文手工复算会点出 **2** 处落不下去，红的都不是主张而是引述 —— §13.3 台账 m03 那一格写着 `§9.4 → §9.40`，那个假号正是被记账的变异本身。要扩就得先有"引述一个假号不算主张"的豁免形状，而那与 §13.1 那把"豁免口自证"是同一族活。**这一条不需要你拍板方向**，需要承认的是：N52 那句"转述出去的数没有尺"要扩成"转述出去的指针也没有全尺"，而 §13.7 初稿里那句"本节的 § 指针是被机器核对过的"就是这条边界抓出来的假话（已经改对，见 §13.8 末）。
 
 21. **N54（工厂层轮坐实，一条 `src/main` 都没动）：`ExtensionFactory` 那一整层是"存在但没有入口"的死码，而它对现有全套用例不可观察**。机械事实（四条复算命令与读数、外加两条阳性对照，全在 §14.1；还原后的字节按 md5 对过账）：`ExtensionLoader` 的 `objectFactory` 字段**只有声明与赋值两处、零个读点**，取扩展走的是 `getExtensionClass(name)` + `newInstance`；`AdaptiveExtensionFactory.getExtension` 在 `src/main` 里的唯一调用点是它自己那个 `for` 循环，而这个循环要遍历的那**唯一一个子工厂**在 m02 里被摘掉之后**全量 548 条一条不红**（`REACTOR_RC=0`/`ADMIN_RC=0`/`TOTAL 548 0 0 0`，§14.3；**同一支注入在 Ubuntu 18.04/JDK 1.8.0_362 上复跑，六个读数逐一同形**（`TOTAL 548 0 0 0`、报告类 42、标注 532/文件 51、`Unresolved=0`、`BindException=2`、还原 md5 对回起点，§14.8）⇒ 这一条不再是单平台证据）；`SpiExtensionFactory.setApplicationContext` 的生产调用点是 **0**（starter 里那个同名方法是 Spring 的 `ApplicationContextAware` 回调，形参与本仓那个静态方法无关）。同层还挂着第二个缺陷：那份容器静态缓存按 `getClass.getName` 做键，**同类的第二个容器会静默顶掉第一个**，而且移除侧方法数为 0 —— 这两条各自有 `bug_` 用例钉住（§14.2 与 §14.3 末）。**这条与前面 20 条不同族**：它不是"某处逻辑写错"，所以没有"补一行"的修法。**三个互斥选项请你定**：① **接上**——把 `objectFactory.getExtension(type, name)` 插进 `ExtensionLoader.getExtension` 的取实例路径（m01 就是这个形状，接上之后恰好红 1 条，说明现有语义确实会变）；要先定"容器里的同名 bean 与 SPI 清单里的实现谁优先"——Dubbo 的语义是容器优先，采纳它意味着**已登记的扩展名可以被宿主 bean 顶掉**，那是行为变更；② **接线 + 把容器真交进来**——①之外还要在 `ZRpcReferenceInjector.setApplicationContext` 里加一句 `SpiExtensionFactory.setApplicationContext(applicationContext)`（**单独做这一句毫无效果**：没人读 `objectFactory`，这一点是本轮量出来的），并且给那份静态缓存补上按实例身份的键与 remove（否则一个 JVM 里起两个上下文就串味）；③ **删层**——把 `ExtensionFactory`/`AdaptiveExtensionFactory`/`SpiExtensionFactory` 三个类与 `ExtensionLoader:75`/`:79` 那两处一起删掉，代价是这三个类**已经在 Central 的 `z-rpc-spi-1.0.2.jar` 里**（§14.1 第 4 条，`unzip -l` 命中 3），删除是 breaking change、要抬号并在 release note 里点名。我倾向 ②（它才是"Spring 集成"这句话的真实兑现；§10.3 那一轮已经示范过"真实容器里到不到得了"要量不能推，本轮这一条就是同一类量的活，而且答案也是"到不了"），但 ①/② 都改对外行为、③ 动对外 API 面，三条都不在"修错误"的授权范围里 ⇒ **本轮只把现状钉成可复算的断言，一行 `src/main` 没动**。**真容器轮（第 21 轮）把这一条的"证据面"补成了三层**：① 静态（§14.1 那四条 grep）；② 容器行为（§15.1 的 `bug_realRefreshedContextNeverReachesTheSpiFactory` —— 真 `refresh`、真把 bean 放进容器、反射证明容器已经交到 `ZRpcReferenceInjector` 手里，而 `CONTEXT_CACHE` 前后都是 0 格）；③ 机制本身可达（同节那条正向对照：手工递进去之后 `getExtension` 立刻返回同一个实例；r21-m01 把 `invokeGetBean` 掐掉它就红，见 §15.2）。**②③ 这对读数是 ①/②/③ 三个选项的判据**：机制通 ⇒ ① 与 ② 不需要重写反射；而"负向断言对机制被掏空无感"⇒ 若选 ①/②，§15.1 那支 `bug_` 要整条改名翻正向、且必须留着正向对照那一支，否则套件会退化成一堆期望 null 的断言。
 
@@ -1236,18 +1236,18 @@ c01 与 m11 的多果都写在账上，不当"额外效果"记账。m10 这一�
 
 ### 13.1 六把新尺：README 的三类指针 + 两份文档共用的行号指针 + 报告自己转述的计数
 
-README 正文（剥掉 ``` 围栏）里指向仓库内部的指针，实测有这几批：10 个 `` `bug_*` `` 用例名、15 行含"报告"的引用（13 个 H/N 缺陷编号 + **5** 个 `§x.y` 小节号 + 若干"第 N 行/条"）、13 个驼峰标识符。这一句下方附一行复算命令；这三个数每次给 README 加一处引用都会动，所以报告里写的是**定稿那一刻的实测值**（`§` 从 8 变 9 是本轮给"当前读数"那句加了 §13.3，从 9 变 11 是收尾又给同一句加了 §13.2 与 §13.1 的两处落点——**同一把尺的读数被"写报告"这只手改了两次，两次都靠重测追平**）。**第三次漂移不是追平的，是它自己红出来的**：第 22 轮给 README 加了一段"注入失败只留 null"的告警文字，里面点名 3 个新用例名与 `injectField`/`registerAsBean` 两个方法名，于是 `bug` 11→14、驼峰 11→13 —— 改完 README 的第一次全量复跑就被这条用例点红（红消息直接给出"写成 11，现场实测是 14"四行），这是 §13 立这把尺时预期的用法**第一次在真实改动上兑现**，全过程记在 §16.4。前四把尺一一对上去，第五把（行号）与第六把（转述计数）都是这一轮写到一半才发现要的（见本节末）：
+README 正文（剥掉 ``` 围栏）里指向仓库内部的指针，实测有这几批：10 个 `` `bug_*` `` 用例名、16 行含"报告"的引用（13 个 H/N 缺陷编号 + **6** 个 `§x.y` 小节号 + 若干"第 N 行/条"）、18 个驼峰标识符。这一句下方附一行复算命令；这三个数每次给 README 加一处引用都会动，所以报告里写的是**定稿那一刻的实测值**（`§` 从 8 变 9 是本轮给"当前读数"那句加了 §13.3，从 9 变 11 是收尾又给同一句加了 §13.2 与 §13.1 的两处落点——**同一把尺的读数被"写报告"这只手改了两次，两次都靠重测追平**）。**第三次漂移不是追平的，是它自己红出来的**：第 22 轮给 README 加了一段"注入失败只留 null"的告警文字，里面点名 3 个新用例名与 `injectField`/`registerAsBean` 两个方法名，于是 `bug` 11→14、驼峰 11→13 —— 改完 README 的第一次全量复跑就被这条用例点红（红消息直接给出"写成 11，现场实测是 14"四行），这是 §13 立这把尺时预期的用法**第一次在真实改动上兑现**，全过程记在 §16.4。前四把尺一一对上去，第五把（行号）与第六把（转述计数）都是这一轮写到一半才发现要的（见本节末）：
 
 | 尺（`ReadmeContractTest` 里的方法） | 读什么 | 参照集从哪来 | 同一条用例里的猎物 |
 |---|---|---|---|
-| `bugNamesCitedInReadmeExistAsTestMethods`（:1271） | 14 个 `bug_` 名字必须真是某个 `src/test` 文件里 `void name(` 形状的方法 | `testMethodNames` 遍历全仓 `src/test/java`（守卫：数到的方法名 > 400） | `bug_thisTestDoesNotExistRhyme` 不许在集合里 |
-| `everyReportReferenceInReadmeResolvesInTrackedReport`（:1302） | 含"报告"的 21 行里，每个 H/N 编号要在报告出现过、每个 `§x.y` 要对着一个真标题、`§N 第 k 行/条` 的 k 不得越过该节实数分母 | 报告 `_doc/005_testing/01-test-report.md` 本身（守卫：> 20,000 字节，防空输入假绿；`§` 分母由 `^\| 数字 \|` 与 `^数字\. ` 两种形状现场数） | 尺自带的那串猎物（一个不存在的缺陷编号 + 一个不存在的小节号 + 两个越过分母的行号与条号）必须**逐条**产出 4 个 offender —— 那四个假指针的字面量**不许抄进本报告**，抄进来就等于把猎物喂进参照集，见 §13.2 第 4 次；反向对照 `"报告 §7 第 4/16 行"` 必须为空；再加一对**错绑**猎物（同一个数字直接绑某节必须说不、隔着一个 `§` 绑到另一节必须放行，两个数字现场取自报告里那两节各自的条数，见 §13.2 第 7 次） |
-| `proseIdentifiersCitedInReadmeResolveOrAreCitedAsAbsent`（:981） | 13 个驼峰标识符必须在参照集里搜得到，除非同一行带着"明说它不存在"的字样 | `javaCorpus`：全仓 `src/main` + `src/test` 的 **167** 个 .java（main 115 + test 52；§13 定稿那一句写的是当时实测的 165 = 115 + 50，第 20/21 轮各加了一个测试源文件，250 轮之后没人回头重数过 —— 见 §16.4） | 真名 `registryModeWorksWhenHandWired` 不许被误判；本轮真过错的那个假名（拼出来喂）必须被抓 |
-| `everyAbsentCitationCarriesItsOwnMarker`（:1120） | 审上一把尺的**豁免口**：凡是"搜不到所以走豁免"的名字，那一行必须真的自带纠正字样 | 同一把参照集 | `citedAsAbsent("泛化调用 \`createGenericProxy\` 可用。", …)` 必须为 false；守卫：豁免集合非空（否则这把尺从没走过自己的分支，通过不算证据） |
-| `lineCitationsInDocsPointAtTheirOwnDeclarations`（:1505） | **报告与 README 里所有「`名字`（:行号）」与「`名字:行号`」两种指针**：前者必须正中那个 `void` 方法的声明行，后者必须落在它的区间里（区间 = 声明行 → 同文件下一个声明行之前） | 全仓 `src/test` 的 `void name(` 声明行与区间（守卫：声明数 > 500、本文件里的名字必须进表、两种形状各数到 ≥3 处） | 三支：真名 ±1 行必须说不、不存在的名字必须说不、区间正中必须放行而区间外一行必须说不 |
-| `countsQuotedInReportMatchRecompute`（:1661） | **报告里转述出去的那批 README 计数**：紧凑复算串 `bug= / camel= / reflines= / ids= / secs=` 五个数，与开头那句散文里的同一批数，逐个对 | 现场从 README 正文重数（口径与报告附的那条命令同源：先剥 ``` 围栏，"引用行"= 含"报告"且带 `§` 或缺陷编号的行，各集合取唯一值）；守卫：五个数都须 > 0、复算串 ≥ 1 处、散文句**恰好** 1 处 | 六支：在尺自己按真值拼出的串上把五个键各 +1（每支都必须被单独说出、且点名是哪个键），再对散文形的那一处动一刀 —— 所有假数都在 Java 里现拼，一个字都不落进文档 |
+| `bugNamesCitedInReadmeExistAsTestMethods`（:1273） | 14 个 `bug_` 名字必须真是某个 `src/test` 文件里 `void name(` 形状的方法 | `testMethodNames` 遍历全仓 `src/test/java`（守卫：数到的方法名 > 400） | `bug_thisTestDoesNotExistRhyme` 不许在集合里 |
+| `everyReportReferenceInReadmeResolvesInTrackedReport`（:1304） | 含"报告"的 21 行里，每个 H/N 编号要在报告出现过、每个 `§x.y` 要对着一个真标题、`§N 第 k 行/条` 的 k 不得越过该节实数分母 | 报告 `_doc/005_testing/01-test-report.md` 本身（守卫：> 20,000 字节，防空输入假绿；`§` 分母由 `^\| 数字 \|` 与 `^数字\. ` 两种形状现场数） | 尺自带的那串猎物（一个不存在的缺陷编号 + 一个不存在的小节号 + 两个越过分母的行号与条号）必须**逐条**产出 4 个 offender —— 那四个假指针的字面量**不许抄进本报告**，抄进来就等于把猎物喂进参照集，见 §13.2 第 4 次；反向对照 `"报告 §7 第 4/16 行"` 必须为空；再加一对**错绑**猎物（同一个数字直接绑某节必须说不、隔着一个 `§` 绑到另一节必须放行，两个数字现场取自报告里那两节各自的条数，见 §13.2 第 7 次） |
+| `proseIdentifiersCitedInReadmeResolveOrAreCitedAsAbsent`（:983） | 13 个驼峰标识符必须在参照集里搜得到，除非同一行带着"明说它不存在"的字样 | `javaCorpus`：全仓 `src/main` + `src/test` 的 **167** 个 .java（main 115 + test 52；§13 定稿那一句写的是当时实测的 165 = 115 + 50，第 20/21 轮各加了一个测试源文件，250 轮之后没人回头重数过 —— 见 §16.4） | 真名 `registryModeWorksWhenHandWired` 不许被误判；本轮真过错的那个假名（拼出来喂）必须被抓 |
+| `everyAbsentCitationCarriesItsOwnMarker`（:1122） | 审上一把尺的**豁免口**：凡是"搜不到所以走豁免"的名字，那一行必须真的自带纠正字样 | 同一把参照集 | `citedAsAbsent("泛化调用 \`createGenericProxy\` 可用。", …)` 必须为 false；守卫：豁免集合非空（否则这把尺从没走过自己的分支，通过不算证据） |
+| `lineCitationsInDocsPointAtTheirOwnDeclarations`（:1507） | **报告与 README 里所有「`名字`（:行号）」与「`名字:行号`」两种指针**：前者必须正中那个 `void` 方法的声明行，后者必须落在它的区间里（区间 = 声明行 → 同文件下一个声明行之前） | 全仓 `src/test` 的 `void name(` 声明行与区间（守卫：声明数 > 500、本文件里的名字必须进表、两种形状各数到 ≥3 处） | 三支：真名 ±1 行必须说不、不存在的名字必须说不、区间正中必须放行而区间外一行必须说不 |
+| `countsQuotedInReportMatchRecompute`（:1663） | **报告里转述出去的那批 README 计数**：紧凑复算串 `bug= / camel= / reflines= / ids= / secs=` 五个数，与开头那句散文里的同一批数，逐个对 | 现场从 README 正文重数（口径与报告附的那条命令同源：先剥 ``` 围栏，"引用行"= 含"报告"且带 `§` 或缺陷编号的行，各集合取唯一值）；守卫：五个数都须 > 0、复算串 ≥ 1 处、散文句**恰好** 1 处 | 六支：在尺自己按真值拼出的串上把五个键各 +1（每支都必须被单独说出、且点名是哪个键），再对散文形的那一处动一刀 —— 所有假数都在 Java 里现拼，一个字都不落进文档 |
 
-复算那三个数（在 `z-rpc/` 下直接跑，输出 `bug=10 camel=13 reflines=15 ids=13 secs=5`；第 27 轮给 README"当前读数"那句加了 `§20.6`/`§21` 两处指针之后由 11 涨到 13，成因见 §21.4 第 1 处）：
+复算那三个数（在 `z-rpc/` 下直接跑，输出 `bug=10 camel=18 reflines=16 ids=13 secs=6`；第 27 轮给 README"当前读数"那句加了 `§20.6`/`§21` 两处指针之后由 11 涨到 13，成因见 §21.4 第 1 处；2026-12-20 注册中心接线轮给 README 加了三条装配用例名与 §27 指针 ⇒ camel 13→18、reflines 15→16、secs 5→6，成因见 §27.1）：
 
 ```bash
 python3 -c "import re;t=open('README.md',encoding='utf-8').read;p=re.sub(r'(?s)\`\`\`[a-z]*.*?\`\`\`','',t);b=set(re.findall(r'\`(bug_[A-Za-z0-9_]+)\`',p));c=set(re.findall(r'\`([a-z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*)\`',p));i=set;s=set;n=0
@@ -1304,7 +1304,7 @@ print('bug=%d camel=%d reflines=%d ids=%d secs=%d'%(len(b),len(c),n,len(i),len(s
 
 m04 的注入面是**报告**而不是 README，这一支同时证明了两件事：行号尺真的在读报告（不是只读 README），以及它的红消息能把"该改成几行"直接说出来（`1438-1484` 就是盘上真区间）。还原点与起点同为 `25959d6392538ea0f8036903dfded64c`（备份 `~/.cache/zrpc_gauges/r19_report.bak_m04.md`）—— 之后我又改了 §13.3/§13.4 的正文，所以这个值是 m04 那一对的锚，不是本轮末值；本轮末值在 §13.4。
 m05 一支**两次注入、两次红在不同行**：这是"同一条用例里的猎物必须单独点一次火"的落地做法——先让真文档点火、再把真文档擦干净只留猎物。它动的三个文件（README `bc2b31f2884a1d83ece72a275b3d5ef9`、尺 `1c18dc1c683640fb6e7c0f92c54c01a4`、报告）还原后 md5 逐字节回到各自起点。
-m06 与前五支反着来：它摘掉的是"读盘"那一句，预期是**绿**，而且是在报告确实带着过期数的时候绿。它的锚点是尺自己的 md5 `429508b298589a5cb0955ceabf6196f4`（备份 `r19_ReadmeContractTest.bak_m06.java`），注入只把一行换形、不增减行数，所以 §13.1 表里指向 `countsQuotedInReportMatchRecompute`（:1661）的行号指针在这一支下不会漂 —— 这一点本身也是那把行号尺在管。
+m06 与前五支反着来：它摘掉的是"读盘"那一句，预期是**绿**，而且是在报告确实带着过期数的时候绿。它的锚点是尺自己的 md5 `429508b298589a5cb0955ceabf6196f4`（备份 `r19_ReadmeContractTest.bak_m06.java`），注入只把一行换形、不增减行数，所以 §13.1 表里指向 `countsQuotedInReportMatchRecompute`（:1663）的行号指针在这一支下不会漂 —— 这一点本身也是那把行号尺在管。
 
 m01 一支同时打红两条尺，这两条不是冗余：一条管"名字存不存在"，一条管"你凭什么豁免它"。五支的锚点预检都是 `count==1`，注入前该名字/该形状在对应文件里出现 0 次（脚本会拒绝"猎物已在盘上"的假注入）；m04 与 m05 的锚点分别落在报告与尺的源文件上，同一套预检。**未覆盖的一格要说清**：`mockReturn` 那一格是豁免口的**正例**，我证的是"去掉纠正字样就失效"（测试内夹具），没有做"把 README:359 改成断言式主张"的真变异 —— 那需要同时改掉那一行的事实内容（`mockReturn` 确实不存在），注入就不是注入而是改文档了。
 
@@ -1415,7 +1415,7 @@ starter 那一跑是 `Tests run: 83, Failures: 1, Errors: 1`，tally 是 `TOTAL 
 
 **为什么收尾还要注入**：§13.7 落笔时我写了一句"本节那些 § 指针是被机器核对过的"。这句话要么有尺、要么就是我在给自己的文档编护法，而本轮的教训恰恰是"单次绿不算证据"（§11.2、§12.3、§13.3 都是同一配方）。所以补两支注入，配方照旧"一次只种一个变异 + 一轮一跑 + 还原用注入之前落盘的副本"，脚本 `~/.cache/zrpc_gauges/r19_control_after137.py`（朝绿那支）与 `r19_control2_after137.py`（朝红那支）。**两支的起点字节是同一版**：`dc2bc1e9731f05a638b54fc772693328`，也就是 §13.7 成稿、本节与 §8 第 20 条尚未写下那一版；两支各自跑完都还原到同一串（脚本 stdout 里的 START/RESTORED 两行同值）。本节随后落盘，同一条定向命令在**这一节的最终字节**上又跑了一次，读数记在本节末尾。
 
-**预检先救了一次**：朝红那支的锚 `countsQuotedInReportMatchRecompute`（:1661）在本文件里出现 **2** 次（§13.1 那张表的一格 + §13.3 里 m06 那一段），脚本的"锚必须恰好 1 次否则 FATAL"在注入**之前**退出、一个字节没动；把锚扩成带表格竖线的 `| …（:1594） |` 才唯一。这是 §13.3 那条"count 预检"第二次真的拦住事 —— 上一次是它抓出 README 里那个出现 2 次的链接。
+**预检先救了一次**：朝红那支的锚 `countsQuotedInReportMatchRecompute`（:1663）在本文件里出现 **2** 次（§13.1 那张表的一格 + §13.3 里 m06 那一段），脚本的"锚必须恰好 1 次否则 FATAL"在注入**之前**退出、一个字节没动；把锚扩成带表格竖线的 `| …（:1594） |` 才唯一。这是 §13.3 那条"count 预检"第二次真的拦住事 —— 上一次是它抓出 README 里那个出现 2 次的链接。
 
 **朝红的那支（证定向跑读的是活字节）**：把 §13.1 表格那一格的行号往后挪一行（1594 改成 1595，反引号包着的那个方法名不动） ⇒ `MVN_RC=1`、`Tests run: 25, Failures: 1`（**一条**），`lineCitationsInDocsPointAtTheirOwnDeclarations:1512` 报"文档点名的行号落不下去 … 不是声明行"，红消息里带出真声明所在的文件与区间 `1594-1629`。**真正差点蒙进来的是另一件事**：我把这条红消息转述进本节的时候，顺手把带反引号的方法名和被改坏的那个行号连着写成了一对 —— 那一对恰好就是形状 A，等于**我在报告里亲手写下了一处真的假指针**。尺当时还没跑过那一版字节，抓它的是我按尺自己的正则现场重数：A 形从 **9** 处变成 **10** 处、多出来的那处号是 1595。把名与号拆开写（现在这样）之后回到 9 处。这一坑与 §13.1 里那句"猎物的字面量不许抄进文档"是同一族：**转述一条错误信息，就是把错误信息变成主张**。三段哈希都在脚本 stdout 里：起点 `dc2bc1e9731f05a638b54fc772693328`、注入 `654e64bbee5d6c2f1c258669489008ff`、还原 `dc2bc1e9731f05a638b54fc772693328`（与起点同值才算还原成功）。**这一支的意义不在于"尺会红"（它早被 §13.3 的六支证过），而在于它证了这 25 条读的是我此刻盘上这份报告** —— 否则 §13.7 那句"新读到的只有报告正文"是空话。
 
@@ -1987,7 +1987,7 @@ cd ~/.cache/zrpc_gauges && python3 r17_norm_tally.py \
 | javac 门禁 | `GATE_RC=0`、`SUMMARY ok=6 fail=0 total=6`、`CLASSPATH: 反应堆 target/classes=15 zrpc_cp.txt清单=15 第三方jar=57` |
 | 文档尺 | `DOCS_RC=0`、`ReadmeContractTest` 18 + `ConfigLandingContractTest` 7 = `Tests run: 25, Failures: 0, Errors: 0, Skipped: 0`（跑前 `rm -rf` 该模块 `surefire-reports`，`DOCS_XMLS=2`） |
 
-**这一节自己也被文档尺抓到过一次假指针**（第 4 次复现，见 §13.1 末、§16.3、§17.5）：§8 第 23 条初稿把类名 `ZRpcServiceExporter` 直接接了一个全角括号里的冒号-71，而 `lineCitationsInDocsPointAtTheirOwnDeclarations`（:1505）的符号索引只吃 `src/test` 里的声明 —— 那是 `src/main` 的类名，落不下去。现成读数：d 跑 `REACTOR_RC=1`、`TOTAL 560 1 0 0`、`BUILD SUCCESS` 计数 0、定向 25 条里 `ReadmeContractTest` 红 1 条；红消息点名的就是"反引号包住 ZRpcServiceExporter、再接全角（冒号 71）"那一形，尾句是"全仓 src/test 里没有 void ZRpcServiceExporter( 的声明行"（`r24f_docs_d.log:301`、`:308`）。已改成 `ZRpcServiceExporter.java:71` 的文件形写法（与 §17 里 `RpcServer.java:127` 同形）后复跑；而这段记账本身也刻意避开那一形 —— 否则它就变成第 5 处假指针。
+**这一节自己也被文档尺抓到过一次假指针**（第 4 次复现，见 §13.1 末、§16.3、§17.5）：§8 第 23 条初稿把类名 `ZRpcServiceExporter` 直接接了一个全角括号里的冒号-71，而 `lineCitationsInDocsPointAtTheirOwnDeclarations`（:1507）的符号索引只吃 `src/test` 里的声明 —— 那是 `src/main` 的类名，落不下去。现成读数：d 跑 `REACTOR_RC=1`、`TOTAL 560 1 0 0`、`BUILD SUCCESS` 计数 0、定向 25 条里 `ReadmeContractTest` 红 1 条；红消息点名的就是"反引号包住 ZRpcServiceExporter、再接全角（冒号 71）"那一形，尾句是"全仓 src/test 里没有 void ZRpcServiceExporter( 的声明行"（`r24f_docs_d.log:301`、`:308`）。已改成 `ZRpcServiceExporter.java:71` 的文件形写法（与 §17 里 `RpcServer.java:127` 同形）后复跑；而这段记账本身也刻意避开那一形 —— 否则它就变成第 5 处假指针。
 
 ⚠ **口径**：上面 b/c 两跑量的是"测试文件 + README 数字行"落盘之后的字节；本节与 §8 那两条文字落盘**之后**的全量读数没有再写进本节（一写就自指），它记在那笔提交的提交信息里，本节落盘后又跑的是定向 25 条 + javac 门禁。250 那一台的现拉复跑写在 **§18.6**（本机在 b/c 之后又补了 e/f 两跑，四跑与 250 那一跑共五份 tally 同哈希 `71a7ffd1…`）。
 
@@ -2303,7 +2303,7 @@ m25-01 的红落在 `ZRpcAutoConfigurationSelfCheckTest.java:167`（措辞订正
 ### 21.4 本轮被当场否掉的与校正的
 
 1. **README 那句"当前读数"一改，两把文档尺各红了一次（run a），两条都是我的文档错，不是被测代码错。** ① `everyReportReferenceInReadmeResolvesInTrackedReport` 点出 `报告里没有 §21 这一节` —— 我在 README 写了 `（报告 §21）` 而那一节那时还不存在（我原本写的是 `§21.5`，那是一节还没影的编号）；② `countsQuotedInReportMatchRecompute` 同时点出两处：紧凑复算串与"这几批"那句散文都还写着 `secs=11`，而现场重数是 **13** —— 因为我在同一句里新加了 `§20.6` 与 `§21` 两处小节指针。机制与第 19 轮那次一模一样（§13.1 末记的"那句里的 `§` 计数已从 9 涨到 11"），差别只在这次是**我自己改 README 触发的**，而这条链上唯一会读它的就是这把尺。两处已按现场复算改成 13，复算命令仍是 §13.1 那一条：
- `python3 -c "…print('bug=%d camel=%d reflines=%d ids=%d secs=%d')" …` 现读 `bug=10 camel=13 reflines=15 ids=13 secs=5`。
+ `python3 -c "…print('bug=%d camel=%d reflines=%d ids=%d secs=%d')" …` 现读（2026-09-27 轮当时值）`bug=10 / camel=13 / reflines=15 / ids=13 / secs=5`；2026-12-20 注册中心接线轮之后为 `bug=10 / camel=18 / reflines=16 / ids=13 / secs=6`（成因见 §27.1）。
  ⚠ 顺带一条**方向相反的**：这把尺数的是 README 的字节，所以它同时把"报告 §21 里的文字怎么写没人核"这条老边界（§20.5 末）又演了一遍 —— 我那处 `§21.5` 的错是它抓的，而它抓的方式是"README 指向报告的引用落不下去"，不是"报告自己的小节编号对不对"。
 2. **§20.1 那句"43 个文件用 log4j"是过期读数，本轮按实测更正为 45。** 同形命令 `grep -rl "import org.apache.logging.log4j" */src/main | wc -l` 今天读 **45**；差的那两个文件是 `z-rpc-admin/src/main/.../AdminController.java` 与 `.../MetricsStorageService.java`，而**排除 admin 之后读 41**（不是 43）⇒ 43 这个数今天用两种口径都复算不出来，`git log -- '*/src/main/*'` 显示 `src/main` 自第 16 轮 `de10c5e` 之后一字未动，所以它不是漂移出来的，是当时那一次读数本身就错（或口径未写进报告）。这条数不参与任何断言，只用来解释"捕手为什么挂 log4j-core 而不是 slf4j"（`grep -rl "import org.slf4j" */src/main | wc -l` = **0** 本轮复算仍为 0），所以它错着的时候没有任何尺会红 —— 这正是 §8 第 20 条 N53 那类"报告里的数没有尺"的第 N+1 次现形；本轮的处理是把数改成 45 并把口径（含不含 `z-rpc-admin`）写进句子，而不是给它配尺。
 3. **新写的四条里，第一条用例的对照腿差点空跑。** 初稿在接线腿上直接断 `ERROR==0`，但 `CountingRegistry` 那侧没有任何东西证明"订阅真的发生了"；补上 `assertEquals(1, wired.subscribeCalls.get, "对照腿前提…")` 之后这条断言才有对象。形状与 §20.4 第 3 处同一（那轮是 `SpyRegistry.unregister` 不计数），本轮把它写成用例里的第一条断言，不再靠夹具注释。
@@ -2370,7 +2370,7 @@ m25-01 的红落在 `ZRpcAutoConfigurationSelfCheckTest.java:167`（措辞订正
 | 实跑用例 | 570 → **571**（反应堆 558 → 559，加 reactor 外 admin 12） | |
 | `bug_` 唯一名 | 142 → **143**，`uniq -d` 仍为空 | |
 | `src/main` 改动 | **0 处**（`SRCMAIN_TOUCHED=0`；两支靶文件全程 `ReferenceConfig.java` `112235a5f2d0f708adcb402209bc7e5a`、`RegistryDirectory.java` `e20fa72609d0a7120d8afeb0cb76225d`） | 注入一律种在**隔离克隆**里，共享工作树一行没动（§14.4 那起事故立下的纪律仍然生效） |
-| README | 只改"当前读数"那一句：570→571、558→559、554→555，另把两处小节指针跟着走（`§20.6`→`§21.6`、`§21`→`§22`） | 五格转述计数 `bug=10 camel=13 reflines=15 ids=13 secs=5` **不变**：只换数字与新小节号，没给 README 加新的 `bug_` 名或驼峰名；`§` 唯一集合换了两个成员、基数仍是 13，改完由 `countsQuotedInReportMatchRecompute` 现场重数复核（§22.3 第 5 格） |
+| README | 只改"当前读数"那一句：570→571、558→559、554→555，另把两处小节指针跟着走（`§20.6`→`§21.6`、`§21`→`§22`） | 五格转述计数 `bug=10 / camel=13 / reflines=15 / ids=13 / secs=5`（当时值）**不变**：只换数字与新小节号，没给 README 加新的 `bug_` 名或驼峰名；`§` 唯一集合换了两个成员、基数仍是 13，改完由 `countsQuotedInReportMatchRecompute` 现场重数复核（§22.3 第 5 格；2026-12-20 轮之后的现值为 bug=10 / camel=18 / reflines=16 / ids=13 / secs=6，成因见 §27.1） |
 | 本报告 | §21.2 那四处行号跟进（248→253、303→308、343→348、379→384）、§21.7 第 1 条标记已闭、§0 三行读数跟进、新增本节 | |
 
 ### 22.1 为什么必须是一条**独立用例**，而不是在既有用例里多挂一条断言腿
@@ -2722,3 +2722,42 @@ m25-01 的红落在 `ZRpcAutoConfigurationSelfCheckTest.java:167`（措辞订正
 4. **老账未续**：Linux 注入欠账（第 17/18/22/23 轮）、examples 侧零断言、§13.1 参照集规模无尺、`ZRpcReferenceInjector.java:62` 一族、报告 line 3 那个"115 个主源"的口径 —— 本轮一样没动。
 5. **N48、N51–N60 仍等拍板**（N59/N60 同判据要一起拍；N58 的 ②+③；N57 只等一个小点头），`src/main` 一行没动。
 6. **字节链只闭合了一半**：§26 落盘之后报告字节变为 **2724 行 / `9faff4381f5d9f8008eb11b94ece2688`**，本机在同一次收口里对这版**盘上字节**跑了定向 30 条：`DOCS_RC=0`（core `Tests run: 5` + `ReadmeContractTest` 18 + `ConfigLandingContractTest` 7 = 30，`DOCS_XMLS=2 CORE_XMLS=1`，日志 `~/.cache/zrpc_gauges/r32_docs_after26.log`，跑时 `SHORT=40f124c`、`DIRTY=1` ⇒ 量的是工作树字节而非提交树，提交后按既有口径以 `git show <新提交>:` 的 md5 复算 == `9faff438…`）。⚠ 这一条第一次落盘时写的是"读数见……"，那仍然是一个没有读数的占位 —— 换成实测的过程本身记在这里，免得下一轮以为"写了'见'就等于量过"。250 那一半按纪律由**第 33 轮起点那一跑**结，本轮不预填它的读数（§24.6 立的口径）。
+
+## 27. 注册中心接线轮（2026-12-20）：`ZConfigRegistry` 恢复编译并适配 z-config 客户端 1.0.12，starter 按 `z.rpc.registry.type` 装配 —— 外加一条"抬版后没人复跑全量"而一直躺着的既有红（N61）
+
+### 27.0 改动面
+
+- `z-rpc-registry/src/main/java/com/zifang/z/rpc/registry/ZConfigRegistry.java.disabled` → `ZConfigRegistry.java`（本轮唯一碰 `src/main` 的两个文件之一，另一处是 starter 的装配类）。按 z-config 客户端 1.0.12 的接口面适配，四处有意的改动：①补**公共无参构造**（SPI 加载走 `clazz.newInstance()`，无参构造缺失会让 `getExtension("z-config")` 直接抛 InstantiationException——这是恢复清单注册的前置条件）；②port / weight 缺失回退 0 / 100（`ZNamingInstance` 的 `Integer`/`Double` 拆箱 NPE 会打穿注册与订阅路径）；③`initListenerManager` 保持反射调用（该方法只在 `ZNamingServiceImpl` 上、不在 `ZNamingService` 接口里；测试假实现没有它时 WARN 后订阅照常工作，这条降级路径被用例钉住）；④注册/订阅统一按 `getServiceKey()`（`group/interface:version`）做服务名，两侧同键才能互相看见。
+- `z-rpc-registry/src/main/resources/META-INF/z-rpc/com.zifang.z.rpc.registry.RegistryService`：`z-config` 一行去注释成为真注册（清单现在是 in-memory + z-config 两项）；`zknaming` 保持注释。
+- `z-rpc-registry/pom.xml`：`z-config-client` 解注释，版本由父链 z-boot-parent DM（1.2.6）按 `${z-config.version}`=1.0.12 下发；`z-config-common` 经 client 传递，不单独声明（父链 DM 没有这一格）。
+- `z-rpc-spring-boot-starter/src/main/java/com/zifang/z/rpc/starter/config/ZRpcRegistryAutoConfiguration.java`：从"空壳横幅"改为按 `z.rpc.registry.type` 装配 `RegistryService` bean——`z-config`（默认）⇒ `ZConfigRegistry(address, namespace)`；`in-memory` ⇒ 进程内实现；其他值走 SPI 清单，没有就抛 `IllegalStateException`（fail-fast，不静默降级）；`z.rpc.registry.enabled=false` ⇒ 不出 bean（返回 null → NullBean）。z-config 客户端构造期不打网络（`initClient` 只建 HTTP 代理），所以默认分支的装配测试在无 z-config 服务端的机器上照样绿。
+- `z-rpc-cluster/src/test/java/com/zifang/z/rpc/cluster/SpiRegistrationLivenessTest.java`：RegistryService 断言从单名 `[in-memory]` 改为两项集合，并加 `getExtension("z-config")` 真实例化断言。
+- `z-rpc-filter/pom.xml`：test 域补 `log4j-core`（N61，见 §27.2）。
+- 新测试两个文件：`z-rpc-registry/.../ZConfigRegistryTest.java` 9 条（全走假 `ZNamingService`，不打网络）、`z-rpc-spring-boot-starter/.../ZRpcRegistryAutoConfigurationTest.java` 4 条（真容器 + 属性单例注入，形状与 `ZRpcServerAutoConfigurationTest` 同族）。
+- `README.md` 五处状态改写（能力表 / 目录树 / 模块表 / SPI 表与清单说明 / 直连段与"还没做"注册中心行）+ 配置表三格升"真用"（`registry.address` / `namespace` / `type`，判据是 `ConfigLandingContractTest` 的源码扫描分类器，本轮装配类里出现了 `getRegistry().getType()` 等连续链）+ 落点分布句 5/10/18 → 8/8/17；本文件 §13.1 的六处行号指针（本轮给 `ReadmeContractTest` 的幽灵名单注释 +1 行、正向对照注释 +1 行，之后所有声明行集体 +2）与转述计数（camel 13→18、reflines 15→16、secs 5→6）全部按尺的红消息回填。
+
+### 27.1 用例与文档尺的四次点名
+
+registry 侧 9 条：`spiManifestExposesBothImplementations`（清单两项 + z-config 经 SPI 真实例化）、`registerTracksServiceKeyClusterAndDestroyDeregisters` / `unregisterDeregistersWithCluster`（register 按 getServiceKey+cluster 上报、unregister 4 参、destroy 3 参且不重复注销）、`subscribeReplaysSnapshotThroughOneWrapper`（订阅即回放 + 两个 NotifyListener 共享一个 wrapper）、`changeCallbackReachesEverySubscriber`、`instanceCallbacksReachNotifyListener`、`lookupKeepsOnlyHealthyInstances`、`missingPortAndWeightFallBackToDefaults`、`registerFailureWrapsIntoRuntimeException`。starter 侧 4 条：`defaultTypeAssemblesZConfigRegistry` / `inMemoryTypeAssemblesInMemoryService` / `disabledFlagLeavesNoBean` / `unknownTypeFailsFastWithKnownNames`。
+
+既有尺在本轮抓到的四处文档漂移，全部按红消息回填：①行号尺点出 §13.1 表里六处指针整体 +2（测试文件加了两行注释所致）；②转述计数尺点出 camel/reflines/secs 三个数漂了；③`§` 分母尺点出 README 引用的 §27 还不存在；④测试源文件数尺点出 55→57。N52 说的"手抄数必漂、只有尺会读"在本轮又兑现了一次。
+
+### 27.2 N61：filter 模块三条 MDC 用例是既有红，与本轮改动无关（干净 HEAD worktree 取证）
+
+- 现象：本轮第一跑在 `z-rpc-filter` 红 3 条——`providerContextSetsThenClearsMdc` / `providerContextWithoutTraceId` / `bug_providerContextFilterWipesUnrelatedMdcKeys`，全是 `ThreadContext.get(...)` 返回 null。
+- 归因：根 pom 的 git 历史显示漏洞治理轮（`463cdbc` / `cb49a62`）把 log4j 从 2.17.2 抬到 **2.26.1**；一次性 JVM 实验确认：仅 log4j-api 2.26.1 时 `ThreadContext.put`/`get` 是空转（打印 `get=null`），加上 log4j-core 后 `get=v`。2.17.2 时代 api-only 可用，所以这三条用例在抬版前绿、抬版后红——而 571 全绿的读数（§26.2）是抬版**前**跑的，抬版之后没有人复跑过全量。
+- 干净树对照：`git worktree add` 出 HEAD `80eb153`（不含本轮任何改动）全量复跑 ⇒ 同样红这 3 条、其余模块同绿 ⇒ 排除本轮改动嫌疑。
+- 修法：`z-rpc-filter/pom.xml` 在 **test 域**补 `log4j-core`（先例：starter 在 test 域复原 logback-classic 那一条）；生产侧不受影响——跑 log4j2 的应用必有 core。`src/main` 一行未动。
+
+### 27.3 读数（本机一跑，macOS / JDK 25 / Maven 3.9.x）
+
+- `mvn -B clean test` 反应堆 14 模块：**573** 条、fail / error / skip 全 0；admin 12 条未复跑（不在 reactor、本轮未动它）。
+- 57 个测试源文件（569 个 `@Test` / `@ParameterizedTest` 标注）/ **47** 个 surefire 报告类。
+- 与上一版读数（571 = 反应堆 559 + admin 12 / 55 文件 / 555 标注 / 46 报告类）的差：本轮净增 13 条新用例（9 + 4），但上一版手抄的 559 / 46 两个数本就与 surefire 现算对不上一个零头（N52 同族）——本轮起这批数按 surefire 现算写，不再手抄。
+
+### 27.4 本轮明确没做的
+
+1. **跨机复跑没做**：250 那台本轮没有跑（§26.3 预留给"第 33 轮起点那一跑"的口径不预填）。
+2. **core 声明式 API 侧一行未动**：`ReferenceConfig` / `ServiceConfig` 的注册中心自初始化路径仍是注释状态，N13 未收口；`@ZRpcReference` 不带 `url` 时依旧只有直连可用。
+3. **`ZkNamingRpcRegistry` 仍 `.java.disabled`**；`z-rpc-admin` / `z-rpc-examples` 仍未回 reactor（z-config 已上 Central，是否回炉是独立决策）。
+4. **根 pom 里 log4j 那段注释与现值自相矛盾**（注释说"基线 tree 是 2.17.2、不在迁移里抬"，现值已是 2.26.1）——抬版轮的遗留账，本轮只把测试类路径修到能用，没动那段注释与版本格。

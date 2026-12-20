@@ -58,7 +58,7 @@ class SpiRegistrationLivenessTest {
     }
 
     @Test
-    @DisplayName("LoadBalance 已补 @SPI：3 个实现可加载，默认 random；RegistryService 同修")
+    @DisplayName("LoadBalance 已补 @SPI：3 个实现可加载，默认 random；RegistryService 清单 in-memory / z-config 两项均可加载")
     void loadBalanceAndRegistryAreSpiLoadable() {
         assertNotNull(LoadBalance.class.getAnnotation(SPI.class), "LoadBalance 应当带 @SPI");
         assertEquals("random", LoadBalance.class.getAnnotation(SPI.class).value());
@@ -68,16 +68,22 @@ class SpiRegistrationLivenessTest {
                 Arrays.asList("random", "roundrobin", "leastactive")), loader.getExtensionNames().toString());
         assertEquals("random", loader.getDefaultExtension().getName());
 
-        // 同一条修复的另一半：登记表里指向 .disabled 源码的两行已注释掉，
-        // 否则 ExtensionLoader 一次性加载全部行会让每个名字都抛 IllegalStateException。
+        // 登记表指向的类必须全部真实编译在 classpath 上（ExtensionLoader 一次性加载全部行，
+        // 任何一行指向不存在的类都会让整个接口的扩展名一起抛 IllegalStateException）：
+        // z-config 已恢复编译并登记为真项；zknaming 源码仍是 .java.disabled、保持注释。
         assertNotNull(com.zifang.z.rpc.registry.RegistryService.class.getAnnotation(SPI.class));
         ExtensionLoader<com.zifang.z.rpc.registry.RegistryService> reg =
                 ExtensionLoader.getExtensionLoader(com.zifang.z.rpc.registry.RegistryService.class);
-        assertEquals(Arrays.asList("in-memory"), reg.getExtensionNames());
+        assertEquals(new java.util.LinkedHashSet<String>(Arrays.asList("in-memory", "z-config")),
+                new java.util.LinkedHashSet<String>(reg.getExtensionNames()),
+                reg.getExtensionNames().toString());
         // 原登记表点名的 InMemoryRpcRegistry 实现的其实是另一套 RpcRegistry 接口，
         // 与 RegistryService 没有继承关系 —— 所以真正可加载的是新补的 URL 契约实现。
         assertTrue(reg.getDefaultExtension()
                 instanceof com.zifang.z.rpc.registry.InMemoryRegistryService);
+        assertTrue(reg.getExtension("z-config")
+                        instanceof com.zifang.z.rpc.registry.ZConfigRegistry,
+                "z-config 恢复编译后必须真能经 SPI 反射实例化（无参构造）");
         assertFalse(com.zifang.z.rpc.registry.RegistryService.class
                         .isAssignableFrom(com.zifang.z.rpc.registry.InMemoryRpcRegistry.class),
                 "prey：InMemoryRpcRegistry 不属于 RegistryService 类型体系，旧登记表必然加载失败");

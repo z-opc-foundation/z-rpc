@@ -73,5 +73,16 @@
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-api</artifactId>
         </dependency>
+        <!-- N61（2026-12-20 注册中心接线轮顺手修的既有红）：漏洞治理轮把 log4j 抬到 2.26.1 之后，
+             log4j-api 的 ThreadContext 不再脱离 provider 工作（独立 JVM 实测：仅 api 时 put/get 是空转，
+             加 core 才有值），而本模块 src/test 的三条 MDC 用例（ProviderContextFilter 一族）直接压在
+             ThreadContext 上 ⇒ 抬版后没人复跑全量，这三条一直红着。
+             生产侧不受影响（跑 log4j2 的应用必有 log4j-core），按 starter 复原 logback 的同一先例
+             只在 **test 域**补 core，版本由仓根 DM 的 log4j.version 下发，不新增版本键。 -->
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>

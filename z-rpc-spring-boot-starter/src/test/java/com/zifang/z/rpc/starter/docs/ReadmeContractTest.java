@@ -374,10 +374,11 @@ class ReadmeContractTest {
             }
         }
 
-        // 正向对照：RegistryService 清单是 5 行注释 + 1 行真注册，只数真注册的那个口径必须成立
+        // 正向对照：RegistryService 清单现在是 in-memory + z-config 两条真注册，
+        // 注释行（zknaming，源码仍 .disabled）不计数 —— 上一轮 README 就是被注释行骗成 3 个注册项。
         Map<String, String> registry = registrationEntries(root, "com.zifang.z.rpc.registry.RegistryService");
-        assertEquals(Collections.singleton("in-memory"), registry.keySet(),
-                "被注释的 z-config / zknaming 混进了计数，上一轮 README 就是被这两行骗成 3 个注册项");
+        assertEquals(new LinkedHashSet<String>(Arrays.asList("in-memory", "z-config")), registry.keySet(),
+                "RegistryService 清单的真注册集合变了（注释行不许计入），实际 = " + registry.keySet());
     }
 
     private static boolean hasSourceFile(File root, String fqn) {
@@ -859,12 +860,13 @@ class ReadmeContractTest {
 
     // ---------------------------------------------------------------- R6 代码片段 / 用例计数
 
-    /** 上一版 README 的示例点过名、但仓里从来不存在（或已改名）的名字。 */
+    /** 上一版 README 的示例点过名、但仓里从来不存在（或已改名）的名字。
+     *  ZConfigRegistry 已摘出（2026-12-20 注册中心接线轮把它恢复成了真类）；ZkNamingRpcRegistry 仍是 .disabled。 */
     private static final List<String> PHANTOM_SYMBOLS = Collections.unmodifiableList(Arrays.asList(
             "RpcServerConfig", "RpcClientConfig", "InMemoryRegistry", "MockFilter",
             "createGenericProxy", "SmoothWeightedRR", "ConsistentHash", "AvailableCluster",
             "ConnectionManager", "HeartbeatReconnector", "ReferenceCountExchangeClient",
-            "ZConfigRegistry", "ZkNamingRpcRegistry", "setInterface", "Scope\\.SINGLETON"));
+            "ZkNamingRpcRegistry", "setInterface", "Scope\\.SINGLETON"));
 
     /** 词边界匹配：InMemoryRegistryService / setInterfaceClass 都是真名字，不能被当成幽灵。 */
     private static boolean carriesPhantom(String block) {

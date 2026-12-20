@@ -16,7 +16,18 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * 基于 Z-Config 的注册中心实现
+ * 基于 z-config Naming（{@code ZNamingService}）的 {@link RegistryService} 实现。
+ *
+ * <p>对应关系：register / unregister → {@code registerInstance}/{@code deregisterInstance}；
+ * subscribe → {@code addListener}（z-config 侧 5s 轮询推送）；lookup → {@code selectInstances(healthy=true)}。
+ * 注册与订阅都按 {@link URL#getServiceKey()}（{@code group/interface:version}）做服务名，
+ * 两侧同键才能互相看见。
+ *
+ * <p>构造期<strong>不打网络</strong>（z-config 客户端只在 initClient 里建 HTTP 代理），
+ * 首次 register / subscribe 才会真去连服务端；实例的 port / weight 缺失时回退 0 / 100，
+ * 不让 Integer/Double 拆箱 NPE 打穿注册路径。无参构造按 z-config 客户端默认值
+ * （{@code 127.0.0.1:8888} / {@code public}）实例化 —— 供 SPI 反射加载用，
+ * 带配置的实例化走 starter 的 {@code ZRpcRegistryAutoConfiguration}。
  */
 public class ZConfigRegistry implements RegistryService {
 
@@ -35,6 +46,11 @@ public class ZConfigRegistry implements RegistryService {
     // 当前注册的服务实例
     private final List<RegisteredService> registeredServices = new CopyOnWriteArrayList<>();
 
+    /** SPI 反射实例化入口：z-config 客户端自己的默认地址与命名空间。 */
+    public ZConfigRegistry() {
+        this("127.0.0.1:8888", "public");
+    }
+
     public ZConfigRegistry(String serverAddr) {
         this(serverAddr, "public");
     }
@@ -48,6 +64,21 @@ public class ZConfigRegistry implements RegistryService {
         this.namingService = new ZNamingServiceImpl(properties);
 
         log.info("ZConfigRegistry initialized, serverAddr={}, namespace={}", serverAddr, namespace);
+    }
+
+    /** 测试注入口：给一个假的 {@link ZNamingService}，不打网络。 */
+    ZConfigRegistry(ZNamingService namingService, String namespace) {
+        this.namingService = namingService;
+        this.namespace = namespace;
+        this.serverAddr = "injected";
+    }
+
+    public String getServerAddr() {
+        return serverAddr;
+    }
+
+    public String getNamespace() {
+        return namespace;
     }
 
     @Override
@@ -163,15 +194,11 @@ public class ZConfigRegistry implements RegistryService {
 
     private void initListenerManagerIfNeeded() {
         try {
-            // 使用本地 IP 和默认端口
-            String consumerIp = getLocalIp();
-            int consumerPort = 0; // 消费者端口，通常不需要
-            String consumerServiceName = "z-rpc-consumer";
-
-            // 反射调用 initListenerManager 方法
+            // initListenerManager 只在 ZNamingServiceImpl 上，不在 ZNamingService 接口里；
+            // 反射调用让本类只依赖接口（假的/别的实现没有这个方法时 WARN 后继续走 addListener）。
             java.lang.reflect.Method method = namingService.getClass().getMethod(
                     "initListenerManager", String.class, int.class, String.class);
-            method.invoke(namingService, consumerIp, consumerPort, consumerServiceName);
+            method.invoke(namingService, getLocalIp(), 0, "z-rpc-consumer");
 
             log.info("Listener manager initialized");
         } catch (Exception e) {
@@ -190,25 +217,7 @@ public class ZConfigRegistry implements RegistryService {
     private List<URL> convertToUrls(List<ZNamingInstance> instances) {
         List<URL> urls = new ArrayList<>();
         for (ZNamingInstance instance : instances) {
-            URL url = new URL();
-            url.setProtocol("z-rpc");
-            url.setHost(instance.getIp());
-            url.setPort(instance.getPort());
-            url.setServiceInterface(instance.getServiceName());
-            url.setGroup(instance.getGroup());
-            int weightValue = 100;
-            if (instance.getWeight() != null) {
-                Number weightNum = (Number) instance.getWeight();
-                weightValue = weightNum.intValue();
-            }
-            url.setWeight(weightValue);
-
-            // 添加元数据到参数
-            if (instance.getMetadata() != null) {
-                url.getParameters().putAll(instance.getMetadata());
-            }
-
-            urls.add(url);
+            urls.add(convertToUrl(instance));
         }
         return urls;
     }
@@ -243,7 +252,7 @@ public class ZConfigRegistry implements RegistryService {
     }
 
     /**
-     * ZNamingListener 包装器
+     * ZNamingListener 包装器：把 z-config 的实例级回调翻译成 z-rpc 的 NotifyListener 契约。
      */
     private class ZNamingListenerWrapper implements ZNamingListener {
         private final String serviceName;
@@ -294,24 +303,20 @@ public class ZConfigRegistry implements RegistryService {
                 }
             }
         }
+    }
 
-        private URL convertToUrl(ZNamingInstance instance) {
-            URL url = new URL();
-            url.setProtocol("z-rpc");
-            url.setHost(instance.getIp());
-            url.setPort(instance.getPort());
-            url.setServiceInterface(instance.getServiceName());
-            url.setGroup(instance.getGroup());
-            int weightValue = 100;
-            if (instance.getWeight() != null) {
-                Number weightNum = (Number) instance.getWeight();
-                weightValue = weightNum.intValue();
-            }
-            url.setWeight(weightValue);
-            if (instance.getMetadata() != null) {
-                url.getParameters().putAll(instance.getMetadata());
-            }
-            return url;
+    private URL convertToUrl(ZNamingInstance instance) {
+        URL url = new URL();
+        url.setProtocol("z-rpc");
+        url.setHost(instance.getIp());
+        url.setPort(instance.getPort() == null ? 0 : instance.getPort());
+        url.setServiceInterface(instance.getServiceName());
+        url.setGroup(instance.getGroup());
+        url.setWeight(instance.getWeight() == null ? 100 : instance.getWeight().intValue());
+        // 添加元数据到参数
+        if (instance.getMetadata() != null) {
+            url.getParameters().putAll(instance.getMetadata());
         }
+        return url;
     }
 }
