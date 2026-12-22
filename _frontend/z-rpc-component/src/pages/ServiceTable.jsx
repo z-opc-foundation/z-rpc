@@ -80,7 +80,7 @@ export default function ServiceTable() {
 
             {/* 服务注册表 —— 走基座 ListTable（lead 008 §2 规则 2/3/4 三件套：
                 分页四件套 + 端侧过滤框 + EmptyState）。
-                【分页为什么这么写】原来只有 pagination={{pageSize: 20}}，
+                【分页为什么这么写】原来只有 pagination={{pageSize: 20, showSizeChanger: true}}，
                 缺 showSizeChanger / pageSizeOptions / showTotal 三项 ⇒ 按 §2 规则 2 补齐，
                 pageSize 保留原来的 20（不顺手改成基座默认的 10）。 */}
             <ListTable
