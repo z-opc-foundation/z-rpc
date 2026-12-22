@@ -1236,7 +1236,7 @@ c01 与 m11 的多果都写在账上，不当"额外效果"记账。m10 这一�
 
 ### 13.1 六把新尺：README 的三类指针 + 两份文档共用的行号指针 + 报告自己转述的计数
 
-README 正文（剥掉 ``` 围栏）里指向仓库内部的指针，实测有这几批：10 个 `` `bug_*` `` 用例名、16 行含"报告"的引用（13 个 H/N 缺陷编号 + **6** 个 `§x.y` 小节号 + 若干"第 N 行/条"）、18 个驼峰标识符。这一句下方附一行复算命令；这三个数每次给 README 加一处引用都会动，所以报告里写的是**定稿那一刻的实测值**（`§` 从 8 变 9 是本轮给"当前读数"那句加了 §13.3，从 9 变 11 是收尾又给同一句加了 §13.2 与 §13.1 的两处落点——**同一把尺的读数被"写报告"这只手改了两次，两次都靠重测追平**）。**第三次漂移不是追平的，是它自己红出来的**：第 22 轮给 README 加了一段"注入失败只留 null"的告警文字，里面点名 3 个新用例名与 `injectField`/`registerAsBean` 两个方法名，于是 `bug` 11→14、驼峰 11→13 —— 改完 README 的第一次全量复跑就被这条用例点红（红消息直接给出"写成 11，现场实测是 14"四行），这是 §13 立这把尺时预期的用法**第一次在真实改动上兑现**，全过程记在 §16.4。前四把尺一一对上去，第五把（行号）与第六把（转述计数）都是这一轮写到一半才发现要的（见本节末）：
+README 正文（剥掉 ``` 围栏）里指向仓库内部的指针，实测有这几批：10 个 `` `bug_*` `` 用例名、17 行含"报告"的引用（13 个 H/N 缺陷编号 + **7** 个 `§x.y` 小节号 + 若干"第 N 行/条"）、20 个驼峰标识符。这一句下方附一行复算命令；这三个数每次给 README 加一处引用都会动，所以报告里写的是**定稿那一刻的实测值**（`§` 从 8 变 9 是本轮给"当前读数"那句加了 §13.3，从 9 变 11 是收尾又给同一句加了 §13.2 与 §13.1 的两处落点——**同一把尺的读数被"写报告"这只手改了两次，两次都靠重测追平**）。**第三次漂移不是追平的，是它自己红出来的**：第 22 轮给 README 加了一段"注入失败只留 null"的告警文字，里面点名 3 个新用例名与 `injectField`/`registerAsBean` 两个方法名，于是 `bug` 11→14、驼峰 11→13 —— 改完 README 的第一次全量复跑就被这条用例点红（红消息直接给出"写成 11，现场实测是 14"四行），这是 §13 立这把尺时预期的用法**第一次在真实改动上兑现**，全过程记在 §16.4。前四把尺一一对上去，第五把（行号）与第六把（转述计数）都是这一轮写到一半才发现要的（见本节末）：
 
 | 尺（`ReadmeContractTest` 里的方法） | 读什么 | 参照集从哪来 | 同一条用例里的猎物 |
 |---|---|---|---|
@@ -1247,7 +1247,7 @@ README 正文（剥掉 ``` 围栏）里指向仓库内部的指针，实测有�
 | `lineCitationsInDocsPointAtTheirOwnDeclarations`（:1507） | **报告与 README 里所有「`名字`（:行号）」与「`名字:行号`」两种指针**：前者必须正中那个 `void` 方法的声明行，后者必须落在它的区间里（区间 = 声明行 → 同文件下一个声明行之前） | 全仓 `src/test` 的 `void name(` 声明行与区间（守卫：声明数 > 500、本文件里的名字必须进表、两种形状各数到 ≥3 处） | 三支：真名 ±1 行必须说不、不存在的名字必须说不、区间正中必须放行而区间外一行必须说不 |
 | `countsQuotedInReportMatchRecompute`（:1663） | **报告里转述出去的那批 README 计数**：紧凑复算串 `bug= / camel= / reflines= / ids= / secs=` 五个数，与开头那句散文里的同一批数，逐个对 | 现场从 README 正文重数（口径与报告附的那条命令同源：先剥 ``` 围栏，"引用行"= 含"报告"且带 `§` 或缺陷编号的行，各集合取唯一值）；守卫：五个数都须 > 0、复算串 ≥ 1 处、散文句**恰好** 1 处 | 六支：在尺自己按真值拼出的串上把五个键各 +1（每支都必须被单独说出、且点名是哪个键），再对散文形的那一处动一刀 —— 所有假数都在 Java 里现拼，一个字都不落进文档 |
 
-复算那三个数（在 `z-rpc/` 下直接跑，输出 `bug=10 camel=18 reflines=16 ids=13 secs=6`；第 27 轮给 README"当前读数"那句加了 `§20.6`/`§21` 两处指针之后由 11 涨到 13，成因见 §21.4 第 1 处；2026-12-20 注册中心接线轮给 README 加了三条装配用例名与 §27 指针 ⇒ camel 13→18、reflines 15→16、secs 5→6，成因见 §27.1）：
+复算那三个数（在 `z-rpc/` 下直接跑，输出 `bug=10 camel=20 reflines=17 ids=13 secs=7`；第 27 轮给 README"当前读数"那句加了 `§20.6`/`§21` 两处指针之后由 11 涨到 13，成因见 §21.4 第 1 处；2026-12-20 注册中心接线轮给 README 加了三条装配用例名与 §27 指针 ⇒ camel 13→18、reflines 15→16、secs 5→6，成因见 §27.1）：
 
 ```bash
 python3 -c "import re;t=open('README.md',encoding='utf-8').read;p=re.sub(r'(?s)\`\`\`[a-z]*.*?\`\`\`','',t);b=set(re.findall(r'\`(bug_[A-Za-z0-9_]+)\`',p));c=set(re.findall(r'\`([a-z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*)\`',p));i=set;s=set;n=0
@@ -2761,3 +2761,32 @@ registry 侧 9 条：`spiManifestExposesBothImplementations`（清单两项 + z-
 2. **core 声明式 API 侧一行未动**：`ReferenceConfig` / `ServiceConfig` 的注册中心自初始化路径仍是注释状态，N13 未收口；`@ZRpcReference` 不带 `url` 时依旧只有直连可用。
 3. **`ZkNamingRpcRegistry` 仍 `.java.disabled`**；`z-rpc-admin` / `z-rpc-examples` 仍未回 reactor（z-config 已上 Central，是否回炉是独立决策）。
 4. **根 pom 里 log4j 那段注释与现值自相矛盾**（注释说"基线 tree 是 2.17.2、不在迁移里抬"，现值已是 2.26.1）——抬版轮的遗留账，本轮只把测试类路径修到能用，没动那段注释与版本格。
+
+## 28. z-coord 注册中心适配轮（2026-12-22）：`RegistryService` SPI 新增 `z-coord` 项，starter 按 `z.rpc.registry.type=z-coord` 装配 `ZCoordRegistry`
+
+### 28.0 改动面
+
+- `z-rpc-registry/src/main/java/com/zifang/z/rpc/registry/ZCoordRegistry.java`（新增）：`RegistryService` 的 z-coord 实现。键空间 `/z-rpc/<namespace>/services/<serviceKey>/<host:port>`，值是一条编码后的 `URL`（`Properties` 文本：protocol / serviceInterface / group / version / host / port / weight + `p.<param>` 附加参数）。`register` 申请租约（默认 30s TTL，按 TTL/3 周期 `leaseKeepAlive`，续租遇 `LEASE_NOT_FOUND`/`LEASE_EXPIRED` 则自行清理）；`unregister` 删键并 `leaseRevoke`；`lookup` 走 `prefix(rootPrefix + serviceKey + "/")`；`subscribe` 每服务键一个共享 `ServiceWatcher`：先 `prefix` 取快照拿到 revision，再下 `WatchRequest.ofPrefix(prefix).startRevision(revision + 1)`，最后回放快照（不丢事件），`onCanceled` 时重建 watcher 重新快照；`destroy` 幂等（`AtomicBoolean`），删键、撤租约、关 watcher、关自有 client。构造期不打网络（client 首次调用才连）。
+- `z-rpc-registry/src/main/resources/META-INF/z-rpc/com.zifang.z.rpc.registry.RegistryService`：新增 `z-coord=com.zifang.z.rpc.registry.ZCoordRegistry` 真注册行（清单 2 → 3 项）。
+- `z-rpc-registry/pom.xml`：新增 `z-coord-client`（compile）与 `z-coord-core`（test，用于嵌入式单机 z-coord 服务端）。
+- `z-rpc/pom.xml`：新增 `<z-coord.version>1.0.0</z-coord.version>` 与 `z-coord-client` / `z-coord-core` 两条 DM（z-coord 1.0.0 目前只在本地 m2，待 Nexus 恢复后改由父链下发）；同时删掉四条直写 jackson DM（annotations / jsr310 2.18.11 与 core / databind 2.22.3 混版会导致 `Codec` 初始化时 `NoClassDefFoundError: JsonSerializeAs`），改由父链 `jackson-bom` 统一管全家（2.22.3 / annotations 2.22）。
+- `z-rpc-spring-boot-starter/src/main/java/com/zifang/z/rpc/starter/config/ZRpcRegistryAutoConfiguration.java`：新增 `type=z-coord` 分支 ⇒ `new ZCoordRegistry(address, namespace)`（`address` 作 z-coord 端点列表）；未知 type 的 fail-fast 消息点名 `in-memory / z-config / z-coord`。
+- 测试：`ZCoordRegistryTest` 新增 6 条（真嵌入式单机 z-coord + 真 Netty 端口，不走 mock）；`ZConfigRegistryTest` / `SpiRegistrationLivenessTest` / `ReadmeContractTest` 的 RegistryService 清单期望从两项改三项；`ZRpcRegistryAutoConfigurationTest` 新增 `zCoordTypeAssemblesZCoordRegistry` 1 条。
+- `README.md`：能力表 / 目录树 / 模块表 / yaml 注释 / starter 装配段 / SPI 表与清单片段 / "还没做"注册中心行同步为三项；测试读数刷新为 592 = 反应堆 580 + admin 12 / 58 文件 / 576 标注 / 48 报告类。
+
+### 28.1 用例（`ZCoordRegistryTest` 6 条）
+
+`spiManifestExposesZCoord`（SPI 清单含 z-coord，无参构造不打网络）、`registerLookupRoundTrip`（注册→查回同 URL，元数据/权重往返，同地址重复注册刷新不膨胀）、`subscribeReplaysSnapshotThenReceivesWatchEvents`（订阅即回放快照、两订阅者共享 watcher、注册/注销经 Watch 实时推送、`onServiceAdded`/`onServiceRemoved` 回调、退订后不再推送）、`instanceDisappearsWhenHolderLeaseExpires`（持有者客户端关闭后租约到期实例自动下线）、`destroyUnregistersEverything`、`namespacesAreIsolated`（namespace 隔离）。
+
+### 28.2 读数（本机 macOS / JDK 25 / Maven 3.9.x）
+
+- `mvn -o test` 反应堆 14 模块：**580** 条（573 + 6 + 1），fail / error / skip 全 0（修完本文件引用的两处文档尺漂移后）。
+- 58 个测试源文件（576 个 `@Test` / `@ParameterizedTest` 标注）/ **48** 个 surefire 报告类；admin 12 条未复跑。
+- 文档尺本轮抓到两处漂移并按红消息回填：①行号尺点出 `ReadmeContractTest` 加一行后所有声明行集体 +1（已折回原行数）；②转述计数尺点出 README 去掉 §27 引用、新增两个驼峰用例名后的 `camel / reflines / secs` 漂移（回填 §27 / §28 引用后为 `bug=10 camel=20 reflines=17 ids=13 secs=7`）。
+
+### 28.3 本轮明确没做的
+
+1. **未做跨机复跑**（250 那台没跑）。
+2. **z-coord 未进 z-boot-parent DM / fleet 清单**：Nexus 未恢复，z-coord 1.0.0 只在本地 m2，z-rpc 根 pom 暂以 `${z-coord.version}` 钉住。
+3. **core 声明式 API 侧未动**：`ServiceConfig` / `ReferenceConfig` 仍只能手工 `setRegistryService`，N13 未收口。
+4. **其他复用落点未动**：z-schedule `LeaderElector`、z-opcs `DistributedLockService` 等仍在候选清单。

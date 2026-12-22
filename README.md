@@ -54,7 +54,7 @@
 | 集群容错 | `z-rpc-cluster` 五个 `Cluster` 实现 | `failover` / `failfast` / `failsafe` / `failback` / `broadcast` |
 | 负载均衡 | `z-rpc-cluster` 三个 `LoadBalance` | `random` / `roundrobin` / `leastactive`；另有 `z-rpc-cluster/discovery` 子包（`InstanceLoadBalancer` 一族 + `ServiceDiscovery`） |
 | 过滤器 | `z-rpc-filter` 四个 `Filter` | `consumer-trace` / `monitor` / `provider-context` / `provider-monitor`（**当前无装配点**，见「还没做」） |
-| 注册中心 | `z-rpc-registry` `RegistryService` SPI + starter `ZRpcRegistryAutoConfiguration` | 注册 `in-memory` / `z-config` 两项；`z.rpc.registry.type` 决定 starter 装配哪个实现（`zknaming` 仍是 `.java.disabled`） |
+| 注册中心 | `z-rpc-registry` `RegistryService` SPI + starter `ZRpcRegistryAutoConfiguration` | 注册 `in-memory` / `z-config` / `z-coord` 三项；`z.rpc.registry.type` 决定 starter 装配哪个实现（`zknaming` 仍是 `.java.disabled`） |
 | SPI 微内核 | `z-rpc-spi` `@SPI` / `@Adaptive` / `@Activate` / `ExtensionLoader` | **不走 JDK `ServiceLoader`**，资源目录固定 `META-INF/z-rpc/`（带连字符） |
 | 泛化调用（接口层） | `z-rpc-mock` `GenericService` | 只有 `$invoke(String,String[],Object[])` 与 `default $invokeMap(..)` 两个方法签名，无生产实现、无代理工厂产出它 |
 | 指标采集 | `z-rpc-metrics` `Histogram` / `MetricsCollector` / `MetricsReporter` | 类真实存在；但 `MetricsReporter` 无 transport、`src/main` 里也没有启动它的地方 |
@@ -84,7 +84,7 @@ z-rpc/
 ├── z-rpc-serialize/                 # 5 个 Serialization 实现 + SerializationFactory（java/json/hessian2/kryo/protobuf）
 ├── z-rpc-protocol/                  # 26 字节定长头 ZRpcMessageEncoder / ZRpcMessageDecoder + ZRpcProtocol / ZRpcProtocolImpl + ZRpcMessage
 ├── z-rpc-remoting/                  # RpcServer / RpcClient + 10 字节帧 Encoder/Decoder + RpcServerHandler / RpcClientHandler / RpcRequest / RpcResponse / RpcClientHolder
-├── z-rpc-registry/                  # RegistryService + InMemoryRegistryService + ZConfigRegistry（z-config 命名适配） + RpcRegistry + InMemoryRpcRegistry + ServiceInstance + NotifyListener（+ 一个 .java.disabled）
+├── z-rpc-registry/                  # RegistryService + InMemoryRegistryService + ZConfigRegistry（z-config 命名适配） + ZCoordRegistry（z-coord 适配） + RpcRegistry + InMemoryRpcRegistry + ServiceInstance + NotifyListener（+ 一个 .java.disabled）
 ├── z-rpc-cluster/                   # 5 Cluster + 3 LoadBalance + Directory / AbstractDirectory / StaticDirectory / Router + discovery 子包（InstanceLoadBalancer 一族 + ServiceDiscovery）
 ├── z-rpc-filter/                    # 4 个 Filter（暂无装配点）
 ├── z-rpc-mock/                      # GenericService 一个接口
@@ -108,7 +108,7 @@ z-rpc/
 | `z-rpc-serialize` | ✅ | ✅ 1.0.4 | 5 个 `Serialization` 注册项（java / json / hessian2 / kryo / protobuf）+ `SerializationFactory` |
 | `z-rpc-protocol` | ✅ | ✅ 1.0.4 | 26 字节定长头的 `ZRpcMessageEncoder` / `ZRpcMessageDecoder` + `ZRpcProtocol` / `ZRpcProtocolImpl` / `ZRpcMessage` |
 | `z-rpc-remoting` | ✅ | ✅ 1.0.4 | `RpcServer` / `RpcClient` + 10 字节帧的 `RpcMessageEncoder` / `RpcMessageDecoder` / `RpcServerHandler` / `RpcClientHandler` / `RpcRequest` / `RpcResponse` / `RpcClientHolder` |
-| `z-rpc-registry` | ✅ | ✅ 1.0.4 | `RegistryService` + `InMemoryRegistryService` + `ZConfigRegistry`（z-config 命名服务适配，经 `z.rpc.registry.type` 由 starter 装配）、`RpcRegistry` + `InMemoryRpcRegistry` + `ServiceInstance` + `NotifyListener`（`ZkNamingRpcRegistry` 源码仍是 `.java.disabled`） |
+| `z-rpc-registry` | ✅ | ✅ 1.0.4 | `RegistryService` + `InMemoryRegistryService` + `ZConfigRegistry`（z-config 命名服务适配） + `ZCoordRegistry`（z-coord 适配：租约保活、前缀 Watch 订阅），经 `z.rpc.registry.type` 由 starter 装配；`RpcRegistry` + `InMemoryRpcRegistry` + `ServiceInstance` + `NotifyListener`（`ZkNamingRpcRegistry` 源码仍是 `.java.disabled`） |
 | `z-rpc-cluster` | ✅ | ✅ 1.0.4 | 5 个 `Cluster`、3 个 `LoadBalance`、`Directory` / `AbstractDirectory` / `StaticDirectory` / `Router`；另有 `discovery` 子包 |
 | `z-rpc-filter` | ✅ | ✅ 1.0.4 | **4** 个 Filter：`ConsumerTraceFilter` / `MonitorFilter` / `ProviderContextFilter` / `ProviderMonitorFilter` |
 | `z-rpc-mock` | ✅ | ✅ 1.0.4 | **1 个接口** `GenericService`，无实现、无代理工厂 |
@@ -218,8 +218,8 @@ z:
       organization: example
     registry:
       enabled: true
-      type: z-config          # 或 in-memory；写清单里没有的名字会启动失败（fail-fast）
-      address: 127.0.0.1:8084 # z-config Naming 服务端地址（host:port）
+      type: z-config          # 或 in-memory / z-coord；写清单里没有的名字会启动失败（fail-fast）
+      address: 127.0.0.1:8084 # z-config Naming 服务端地址（z-coord 时是 z-coord 端点列表 host:port,host:port）
       namespace: public
     server:
       enabled: true
@@ -266,14 +266,16 @@ public class UserController {
 }
 ```
 
-`url` 是**直连**；直连之外，注册中心那条路分两半（2026-12-20 接线轮）：
+`url` 是**直连**；直连之外，注册中心那条路分两半（2026-12-20 接线轮；`z-coord` 项于 2026-12-22 轮补上）：
 
-- **starter 装配侧（本轮接上）**：`z.rpc.registry.*` 四个 key 都有落点了 —— `ZRpcRegistryAutoConfiguration`
+- **starter 装配侧**：`z.rpc.registry.*` 四个 key 都有落点了 —— `ZRpcRegistryAutoConfiguration`
   按 `z.rpc.registry.type` 装配 `RegistryService` bean：`z-config`（默认值）⇒ `ZConfigRegistry(address, namespace)`
   （构造期**不打网络**，首次 register / subscribe 才真连 z-config 服务端）；`in-memory` ⇒ 进程内
-  `InMemoryRegistryService`；其他值走 `META-INF/z-rpc/com.zifang.z.rpc.registry.RegistryService` 清单，
+  `InMemoryRegistryService`；`z-coord` ⇒ `ZCoordRegistry(address, namespace)`（`address` 为 z-coord 端点列表，
+  构造期同样不打网络；租约保活、前缀 Watch 订阅）；其他值走 `META-INF/z-rpc/com.zifang.z.rpc.registry.RegistryService` 清单，
   清单里没有就**启动失败**（fail-fast，不静默降级）。`defaultTypeAssemblesZConfigRegistry` /
-  `disabledFlagLeavesNoBean` / `unknownTypeFailsFastWithKnownNames` 三条装配用例钉着这三条分支。
+  `inMemoryTypeAssemblesInMemoryService` / `zCoordTypeAssemblesZCoordRegistry` /
+  `disabledFlagLeavesNoBean` / `unknownTypeFailsFastWithKnownNames` 四条装配用例钉着这几条分支。
 - **core 声明式 API 侧（本轮未动）**：`ServiceConfig.registerToRegistry()` 里 `registryService` 仍只能
   `setRegistryService(..)` 手工注入，注册失败由 `getLastRegistrationFailure()` 记账；
   `ReferenceConfig` 注册中心模式的自初始化那行仍是注释状态 —— `@ZRpcReference` 不带 `url` 时
@@ -391,7 +393,7 @@ cd z-rpc-admin-frontend && npm install && npm run dev        # http://localhost:
 | `com.zifang.z.rpc.loadbalance.LoadBalance` | `z-rpc-cluster` | `z-rpc-cluster/src/main/resources/META-INF/z-rpc/` | **3** | `random` / `roundrobin` / `leastactive` |
 | `com.zifang.z.rpc.filter.Filter` | `z-rpc-api` | `z-rpc-filter/src/main/resources/META-INF/z-rpc/` | **4** | `consumer-trace` / `monitor` / `provider-context` / `provider-monitor` |
 | `com.zifang.z.rpc.serialize.Serialization` | `z-rpc-serialize` | `z-rpc-serialize/src/main/resources/META-INF/z-rpc/` | **5** | `java` / `json` / `hessian2` / `kryo` / `protobuf` |
-| `com.zifang.z.rpc.registry.RegistryService` | `z-rpc-registry` | `z-rpc-registry/src/main/resources/META-INF/z-rpc/` | **2** | `in-memory` / `z-config` |
+| `com.zifang.z.rpc.registry.RegistryService` | `z-rpc-registry` | `z-rpc-registry/src/main/resources/META-INF/z-rpc/` | **3** | `in-memory` / `z-config` / `z-coord` |
 
 `RegistryService` 清单里 `zknaming` 一行仍是注释状态（`ZkNamingRpcRegistry` 源码还是 `.java.disabled`）；
 `z-config` 一行已是**真注册** —— `ZConfigRegistry` 已恢复编译并适配 z-config 客户端 1.0.12
@@ -416,6 +418,7 @@ public class MyRegistryService implements RegistryService {
 ```
 in-memory=com.zifang.z.rpc.registry.InMemoryRegistryService
 z-config=com.zifang.z.rpc.registry.ZConfigRegistry
+z-coord=com.zifang.z.rpc.registry.ZCoordRegistry
 my-registry=com.example.MyRegistryService
 ```
 
@@ -617,8 +620,8 @@ cd z-rpc-admin && mvn -B clean test        # admin 不在 reactor，要单独跑
 上一轮的两机对读数与逐模块分布见
 [`_doc/005_testing/01-test-report.md`](_doc/005_testing/01-test-report.md)）：
 
-- **585 条用例 = 反应堆 573 + admin 12**（admin 未复跑，12 是上一轮读数）
-- 57 个测试源文件（569 个 `@Test` / `@ParameterizedTest` 标注）/ 47 个 surefire 报告类
+- **592 条用例 = 反应堆 580 + admin 12**（admin 未复跑，12 是上一轮读数）
+- 58 个测试源文件（576 个 `@Test` / `@ParameterizedTest` 标注）/ 48 个 surefire 报告类
 - `fail / error / skip` 全 0
 
 > 上一版这里的读数（571 = 559 + admin 12 / 55 个文件 / 555 个标注 / 46 个报告类）是 2026-09-27 轮的，
@@ -626,6 +629,7 @@ cd z-rpc-admin && mvn -B clean test        # admin 不在 reactor，要单独跑
 > 2026-12-20 轮恢复了 `ZConfigRegistry`、接线 starter 装配（`*/src/main` 与测试代码都有改动），
 > 还顺手修了 N61——filter 模块三条 MDC 用例自 log4j 2.26.1 抬版起、在仅 log4j-api 的测试类路径上
 > 一直红着（抬版后没人复跑全量）；取证与修法记在 `_doc/005_testing/01-test-report.md` 本轮的 §27。
+> z-coord 注册中心项（2026-12-22 轮）的改动与读数见同报告的 §28。
 
 **两条硬约束**（写进报告贡献规约）：
 
@@ -643,7 +647,7 @@ cd z-rpc-admin && mvn -B clean test        # admin 不在 reactor，要单独跑
 |---|---|
 | `@ZRpcReference(mock = "true")`、`mockReturn`、`MockFilter`、`mock-default` | `@ZRpcReference` 的 17 个属性里 `mock` 出现 **0** 次；`MockFilter` 类不存在；`ZRpcProperties` 没有 `mock-default` key；`z-rpc-mock` 整模块只有 `GenericService` 一个接口 |
 | 泛化调用 `client.createGenericProxy(name, version)` | 没有任何 `createGenericProxy`；`GenericService` 有 `$invoke` / `default $invokeMap` 两个方法，但**没有生产实现、没有代理工厂产出它**；`$invokeMap` 的参数类型是取实参运行时类，子类会被报成子类、`null` 只能报成 `java.lang.Object`（报告 N22） |
-| 注册中心 z-config / ZK Naming / "未启动时降级为 InMemoryRegistry" | z-config 半边已接上（2026-12-20 轮，见报告 §27）：`ZConfigRegistry` 恢复编译并进 `RegistryService` SPI 清单，starter 按 `z.rpc.registry.type` 装配；`ZkNamingRpcRegistry` 仍是 `.java.disabled`；core 侧 `ServiceConfig` / `ReferenceConfig` 的自初始化仍注释着，手工 `setRegistryService` 才有值（N13 未收口）；"未启动时降级"依然不存在 —— type 配错是启动失败，不是静默降级 |
+| 注册中心 z-config / z-coord / ZK Naming / "未启动时降级为 InMemoryRegistry" | z-config 与 z-coord 半边都已接上（2026-12-20 轮见报告 §27；2026-12-22 轮见报告 §28）：`ZConfigRegistry` 与 `ZCoordRegistry` 均在 `RegistryService` SPI 清单，starter 按 `z.rpc.registry.type` 装配；`ZkNamingRpcRegistry` 仍是 `.java.disabled`；core 侧 `ServiceConfig` / `ReferenceConfig` 的自初始化仍注释着，手工 `setRegistryService` 才有值（N13 未收口）；"未启动时降级"依然不存在 —— type 配错是启动失败，不是静默降级 |
 | Prometheus 集成（`z_rpc_*` 指标）、对接 SkyWalking / Jaeger | 全仓 `src/main` 里 `z_rpc` / `prometheus` 命中 **0** 行；链路追踪只有本地 `traceId` 塞 MDC，没有 exporter |
 | 指标上报 `Filter → MetricsCollector → MetricsReporter → HTTP POST → z-rpc-admin` | `MetricsReporter` 的"上报"只打日志 —— 直接扫它的 class 字节常量池，`java/net`、`Socket`、`Http`、`admin` **一个都不出现**（N20 `bug_reportingHasNoTransport`）；且 `src/main` 里没有任何地方启动它。admin 侧确实有 `POST /api/admin/metrics/push`，但没人发 |
 | 指标表里的 `ConnectionManager` / `HeartbeatReconnector` | 两个类都不存在。真实存在的只有 `Histogram` / `MetricsCollector` / `MetricsReporter`（`z-rpc-metrics`）与 `MonitorFilter` / `ProviderMonitorFilter`（`z-rpc-filter`） |

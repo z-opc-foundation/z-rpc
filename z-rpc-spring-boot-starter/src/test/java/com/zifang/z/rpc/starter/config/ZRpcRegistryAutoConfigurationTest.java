@@ -63,6 +63,29 @@ class ZRpcRegistryAutoConfigurationTest {
     }
 
     @Test
+    @DisplayName("type=z-coord 装配 ZCoordRegistry（address 作 z-coord 端点、namespace 作命名空间，构造期不打网络）")
+    void zCoordTypeAssemblesZCoordRegistry() {
+        ZRpcProperties props = new ZRpcProperties();
+        props.getRegistry().setType("z-coord");
+        props.getRegistry().setAddress("127.0.0.1:2379,127.0.0.1:2380");
+        props.getRegistry().setNamespace("staging");
+        AnnotationConfigApplicationContext ctx = context(props);
+        try {
+            RegistryService bean = ctx.getBean(RegistryService.class);
+            assertTrue(bean instanceof com.zifang.z.rpc.registry.ZCoordRegistry,
+                    "实际: " + bean.getClass().getName());
+            com.zifang.z.rpc.registry.ZCoordRegistry reg =
+                    (com.zifang.z.rpc.registry.ZCoordRegistry) bean;
+            assertEquals("127.0.0.1:2379,127.0.0.1:2380", reg.getEndpoints(),
+                    "z.rpc.registry.address 应作 z-coord 端点列表");
+            assertEquals("staging", reg.getNamespace(),
+                    "z.rpc.registry.namespace 应作 z-coord 键前缀命名空间");
+        } finally {
+            ctx.close();
+        }
+    }
+
+    @Test
     @DisplayName("z.rpc.registry.enabled=false 时不装配 RegistryService bean")
     void disabledFlagLeavesNoBean() {
         ZRpcProperties props = new ZRpcProperties();

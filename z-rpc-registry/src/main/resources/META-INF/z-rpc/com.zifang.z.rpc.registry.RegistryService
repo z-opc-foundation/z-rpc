@@ -2,7 +2,9 @@
 # ExtensionLoader 是**一次性加载全部行**的，任何一行指向不存在的类都会让
 # 该接口的所有扩展名一起抛 IllegalStateException。
 # z-config 已恢复编译（依赖 io.github.yuku123:z-config-client，父链 z-boot-parent DM 下发 1.0.12）；
+# z-coord 走 Raft + Lease + Watch（依赖 io.github.yuku123:z-coord-client，仓根 DM 下发 1.0.0）；
 # zknaming 的源码仍是 .java.disabled，保持注释，恢复编译前不许把那行放开。
 in-memory=com.zifang.z.rpc.registry.InMemoryRegistryService
 z-config=com.zifang.z.rpc.registry.ZConfigRegistry
+z-coord=com.zifang.z.rpc.registry.ZCoordRegistry
 #zknaming=com.zifang.z.rpc.registry.ZkNamingRpcRegistry

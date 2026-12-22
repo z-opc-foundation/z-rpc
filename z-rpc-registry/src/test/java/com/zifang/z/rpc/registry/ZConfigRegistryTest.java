@@ -152,15 +152,16 @@ class ZConfigRegistryTest {
     }
 
     @Test
-    @DisplayName("SPI 清单有 in-memory 与 z-config 两项，z-config 真能经反射实例化")
+    @DisplayName("SPI 清单有 in-memory / z-config / z-coord 三项，z-config 真能经反射实例化")
     void spiManifestExposesBothImplementations() {
         ExtensionLoader<RegistryService> loader = ExtensionLoader.getExtensionLoader(RegistryService.class);
-        assertEquals(new LinkedHashSet<String>(Arrays.asList("in-memory", "z-config")),
+        assertEquals(new LinkedHashSet<String>(Arrays.asList("in-memory", "z-config", "z-coord")),
                 new LinkedHashSet<String>(loader.getExtensionNames()),
                 loader.getExtensionNames().toString());
         assertTrue(loader.getExtension("z-config") instanceof ZConfigRegistry,
                 "z-config 经 SPI 实例化失败（无参构造或缺依赖）");
         assertTrue(loader.getExtension("in-memory") instanceof InMemoryRegistryService);
+        assertTrue(loader.getExtension("z-coord") instanceof ZCoordRegistry);
     }
 
     @Test

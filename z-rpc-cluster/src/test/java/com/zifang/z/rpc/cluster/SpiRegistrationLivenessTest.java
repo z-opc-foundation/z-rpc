@@ -58,7 +58,7 @@ class SpiRegistrationLivenessTest {
     }
 
     @Test
-    @DisplayName("LoadBalance 已补 @SPI：3 个实现可加载，默认 random；RegistryService 清单 in-memory / z-config 两项均可加载")
+    @DisplayName("LoadBalance 已补 @SPI：3 个实现可加载，默认 random；RegistryService 清单 in-memory / z-config / z-coord 三项均可加载")
     void loadBalanceAndRegistryAreSpiLoadable() {
         assertNotNull(LoadBalance.class.getAnnotation(SPI.class), "LoadBalance 应当带 @SPI");
         assertEquals("random", LoadBalance.class.getAnnotation(SPI.class).value());
@@ -74,7 +74,7 @@ class SpiRegistrationLivenessTest {
         assertNotNull(com.zifang.z.rpc.registry.RegistryService.class.getAnnotation(SPI.class));
         ExtensionLoader<com.zifang.z.rpc.registry.RegistryService> reg =
                 ExtensionLoader.getExtensionLoader(com.zifang.z.rpc.registry.RegistryService.class);
-        assertEquals(new java.util.LinkedHashSet<String>(Arrays.asList("in-memory", "z-config")),
+        assertEquals(new java.util.LinkedHashSet<String>(Arrays.asList("in-memory", "z-config", "z-coord")),
                 new java.util.LinkedHashSet<String>(reg.getExtensionNames()),
                 reg.getExtensionNames().toString());
         // 原登记表点名的 InMemoryRpcRegistry 实现的其实是另一套 RpcRegistry 接口，
@@ -84,6 +84,9 @@ class SpiRegistrationLivenessTest {
         assertTrue(reg.getExtension("z-config")
                         instanceof com.zifang.z.rpc.registry.ZConfigRegistry,
                 "z-config 恢复编译后必须真能经 SPI 反射实例化（无参构造）");
+        assertTrue(reg.getExtension("z-coord")
+                        instanceof com.zifang.z.rpc.registry.ZCoordRegistry,
+                "z-coord 必须真能经 SPI 反射实例化（无参构造，不打网络）");
         assertFalse(com.zifang.z.rpc.registry.RegistryService.class
                         .isAssignableFrom(com.zifang.z.rpc.registry.InMemoryRpcRegistry.class),
                 "prey：InMemoryRpcRegistry 不属于 RegistryService 类型体系，旧登记表必然加载失败");

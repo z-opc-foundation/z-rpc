@@ -92,6 +92,10 @@
 
     <properties>
         <z-meta.version>1.0.2</z-meta.version>
+        <!-- z-coord 客户端（ZCoordRegistry 适配用的 z-coord-client）版本；
+             z-coord 1.0.0 目前只在本地 m2（Nexus 未恢复，见 2026-12-21 决策），
+             待发布后改由父链下发。 -->
+        <z-coord.version>1.0.0</z-coord.version>
         <!-- 删掉的键（parent_preflight 对 z-rpc 的第 2/5 节按**坐标**判过，面值与父链逐字相同 ⇒
              键与引用它的 <version> 一起删，改由父链下发）：
                netty.version=4.1.138.Final  → 地板 import io.netty:netty-bom 同值（基线 tree 32 件 io.netty 一件没动）
@@ -258,28 +262,12 @@
                 <artifactId>log4j-to-slf4j</artifactId>
                 <version>${log4j.version}</version>
             </dependency>
-            <!-- jackson 四格：基线是 z-util-core 传递来的 2.18.9，地板 jackson-bom 是 2.18.6（更低）⇒ 顶住不掉。
-                 这一族最终该由地板统一决定，本仓先在迁移里保住零漂移（与 z-cache 的 snakeyaml 同一处置）。 -->
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-annotations</artifactId>
-                <version>2.18.11</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-core</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-                <version>${jackson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.datatype</groupId>
-                <artifactId>jackson-datatype-jsr310</artifactId>
-                <version>2.18.11</version>
-            </dependency>
+            <!-- jackson 一族不再在本仓直钉：父链 z-boot-parent:1.2.6 的 jackson-bom 已统一管
+                 （databind/core/jsr310 = 2.22.3，annotations = 2.22 —— 自 2.20 起 annotations 不带 patch）。
+                 此前这里把 annotations 钉在 2.18.11、core/databind 走 ${jackson.version}=2.22.3，
+                 同族混版；z-rpc 自身 0 处创建 ObjectMapper 所以从未暴露，直到接 z-coord（Codec 建
+                 ObjectMapper）才报 NoClassDefFoundError: JsonSerializeAs。 -->
+
             <!-- junit 六格：地板 junit-bom 5.9.3 会把 api/engine/params 与 platform 一并抬走，
                  换测试框架版本会动用例发现与计数 ⇒ 钉住基线（5.8.2 配的 platform 是 1.8.2）。
                  opentest4j/apiguardian 父链 0 条，跟着 junit-jupiter-api 5.8.2 走原值。 -->
@@ -317,6 +305,16 @@
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-meta-api</artifactId>
                 <version>${z-meta.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-coord-client</artifactId>
+                <version>${z-coord.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.yuku123</groupId>
+                <artifactId>z-coord-core</artifactId>
+                <version>${z-coord.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

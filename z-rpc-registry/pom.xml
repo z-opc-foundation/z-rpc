@@ -64,6 +64,18 @@
             <groupId>io.github.yuku123</groupId>
             <artifactId>z-config-client</artifactId>
         </dependency>
+        <!-- z-coord 适配（ZCoordRegistry）：Raft + Lease + Watch 的注册中心实现，
+             client 版本由仓根 DM 的 ${z-coord.version} 下发（1.0.0 目前只在本地 m2）。 -->
+        <dependency>
+            <groupId>io.github.yuku123</groupId>
+            <artifactId>z-coord-client</artifactId>
+        </dependency>
+        <!-- 测试用：ZCoordRegistryTest 拉起嵌入式单机 z-coord 服务（真 Netty 端口） -->
+        <dependency>
+            <groupId>io.github.yuku123</groupId>
+            <artifactId>z-coord-core</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.apache.logging.log4j</groupId>
             <artifactId>log4j-api</artifactId>

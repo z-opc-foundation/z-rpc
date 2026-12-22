@@ -374,11 +374,11 @@ class ReadmeContractTest {
             }
         }
 
-        // 正向对照：RegistryService 清单现在是 in-memory + z-config 两条真注册，
+        // 正向对照：RegistryService 清单现在是 in-memory + z-config + z-coord 三条真注册，
         // 注释行（zknaming，源码仍 .disabled）不计数 —— 上一轮 README 就是被注释行骗成 3 个注册项。
         Map<String, String> registry = registrationEntries(root, "com.zifang.z.rpc.registry.RegistryService");
-        assertEquals(new LinkedHashSet<String>(Arrays.asList("in-memory", "z-config")), registry.keySet(),
-                "RegistryService 清单的真注册集合变了（注释行不许计入），实际 = " + registry.keySet());
+        assertEquals(new LinkedHashSet<String>(Arrays.asList("in-memory", "z-config", "z-coord")),
+                registry.keySet(), "RegistryService 清单的真注册集合变了（注释行不许计入），实际 = " + registry.keySet());
     }
 
     private static boolean hasSourceFile(File root, String fqn) {
