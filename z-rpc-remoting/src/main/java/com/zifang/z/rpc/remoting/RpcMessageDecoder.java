@@ -4,8 +4,9 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.LengthFieldBasedFrameDecoder;
 
+import com.zifang.z.rpc.common.SafeObjectInputStream;
+
 import java.io.ByteArrayInputStream;
-import java.io.ObjectInputStream;
 
 /**
  * RPC 消息解码器
@@ -141,7 +142,7 @@ public class RpcMessageDecoder extends LengthFieldBasedFrameDecoder {
      */
     private Object deserialize(byte[] data) throws Exception {
         ByteArrayInputStream bais = new ByteArrayInputStream(data);
-        try (ObjectInputStream ois = new ObjectInputStream(bais)) {
+        try (SafeObjectInputStream ois = new SafeObjectInputStream(bais)) {
             return ois.readObject();
         }
     }

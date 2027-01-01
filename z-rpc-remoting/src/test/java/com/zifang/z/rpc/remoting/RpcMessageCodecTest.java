@@ -820,4 +820,25 @@ class RpcMessageCodecTest {
         }
         return sb.toString();
     }
+
+    @Test
+    @DisplayName("反序列化白名单：非 com.zifang/java/javax 包的可序列化类被拒绝")
+    void rejectsClassOutsideDeserializationAllowlist() throws Exception {
+        byte[] body = serialize(new org.example.OutsideAllowlistPayload());
+        Probe probe = new Probe();
+        IOException ex = assertThrows(IOException.class,
+                () -> probe.decodeFrame(frame((byte) 1, (byte) 1, body.length, body)));
+        assertTrue(ex.getMessage().contains("Failed to deserialize"), ex.getMessage());
+        assertTrue(ex.getCause() instanceof java.io.InvalidClassException, "cause=" + ex.getCause());
+        assertTrue(ex.getCause().getMessage().contains("not allowed"), ex.getCause().getMessage());
+    }
+
+    @Test
+    @DisplayName("反序列化白名单：com.zifang 包内请求正常解码")
+    void allowsOwnPackageClasses() throws Exception {
+        byte[] body = serialize(request("allow-1"));
+        Object decoded = new Probe().decodeFrame(frame((byte) 1, (byte) 1, body.length, body));
+        RpcRequest req = assertInstanceOf(RpcRequest.class, decoded);
+        assertEquals("allow-1", req.getRequestId());
+    }
 }

@@ -621,7 +621,7 @@ cd z-rpc-admin && mvn -B clean test        # admin 不在 reactor，要单独跑
 [`_doc/005_testing/01-test-report.md`](_doc/005_testing/01-test-report.md)）：
 
 - **592 条用例 = 反应堆 580 + admin 12**（admin 未复跑，12 是上一轮读数）
-- 58 个测试源文件（576 个 `@Test` / `@ParameterizedTest` 标注）/ 48 个 surefire 报告类
+- 61 个测试源文件（580 个 `@Test` / `@ParameterizedTest` 标注）/ 48 个 surefire 报告类
 - `fail / error / skip` 全 0
 
 > 上一版这里的读数（571 = 559 + admin 12 / 55 个文件 / 555 个标注 / 46 个报告类）是 2026-09-27 轮的，

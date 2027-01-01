@@ -1,12 +1,12 @@
 package com.zifang.z.rpc.serialize;
 
+import com.zifang.z.rpc.common.SafeObjectInputStream;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
 /**
@@ -41,7 +41,7 @@ public class JavaSerialization implements Serialization {
     public <T> T deserialize(byte[] bytes, Class<T> clazz) {
         if (bytes == null || bytes.length == 0) return null;
         try (ByteArrayInputStream bais = new ByteArrayInputStream(bytes);
-             ObjectInputStream ois = new ObjectInputStream(bais)) {
+             SafeObjectInputStream ois = new SafeObjectInputStream(bais)) {
             return (T) ois.readObject();
         } catch (Exception e) {
             log.error("Java deserialize failed: {}", e.getMessage(), e);
