@@ -1,6 +1,7 @@
 package com.zifang.z.rpc.protocol;
 
 import com.zifang.z.rpc.common.ProtocolConstants;
+import com.zifang.z.rpc.common.RpcException;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
@@ -9,7 +10,9 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
+import java.io.IOException;
 import java.util.Map;
+import java.util.zip.GZIPOutputStream;
 
 /**
  * Z-RPC 消息编码器
@@ -45,8 +48,8 @@ public class ZRpcMessageEncoder extends MessageToByteEncoder<ZRpcMessage> {
         byte[] headerBytes = writeAttachments(msg.getAttachments());
         out.writeBytes(headerBytes);
 
-        // 写 body
-        byte[] body = msg.getBody() == null ? new byte[0] : msg.getBody();
+        // 写 body（按压缩标志压缩后上线路）
+        byte[] body = compress(msg.getCompression(), msg.getBody() == null ? new byte[0] : msg.getBody());
         out.writeBytes(body);
 
         // 回填长度
@@ -61,6 +64,25 @@ public class ZRpcMessageEncoder extends MessageToByteEncoder<ZRpcMessage> {
             log.debug("Encoded Z-RPC message: type={}, reqId={}, bodyLen={}",
                     msg.getMessageType(), msg.getRequestId(), body.length);
         }
+    }
+
+    private static byte[] compress(byte compression, byte[] body) {
+        if (compression == ProtocolConstants.COMPRESS_NONE) {
+            return body;
+        }
+        if (compression != ProtocolConstants.COMPRESS_GZIP) {
+            throw RpcException.protocol("Unsupported compression: " + compression);
+        }
+        if (body.length == 0) {
+            return body;
+        }
+        ByteArrayOutputStream baos = new ByteArrayOutputStream(body.length);
+        try (GZIPOutputStream gos = new GZIPOutputStream(baos)) {
+            gos.write(body);
+        } catch (IOException e) {
+            throw RpcException.serialization("Failed to gzip RPC body", e);
+        }
+        return baos.toByteArray();
     }
 
     /**

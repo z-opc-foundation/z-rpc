@@ -175,6 +175,39 @@ class FrameCodecTest {
         assertEquals(0, back.getBodyLength());
     }
 
+    @Test
+    @DisplayName("压缩标志 GZIP 真实生效：大重复 body 线上显著变小，解码还原原文")
+    void gzipCompressionActuallyCompresses() {
+        byte[] body = new byte[8192];
+        Arrays.fill(body, (byte) 'a');
+        ZRpcMessage m = request(21L, body);
+        m.setCompression(ProtocolConstants.COMPRESS_GZIP);
+        byte[] frame = snapshot(encode(m));
+        int wireBodyLen = ((frame[18] & 0xFF) << 24) | ((frame[19] & 0xFF) << 16)
+                | ((frame[20] & 0xFF) << 8) | (frame[21] & 0xFF);
+        assertEquals(frame.length - ProtocolConstants.HEADER_LENGTH, wireBodyLen);
+        assertTrue(wireBodyLen < body.length, "GZIP 后线上 body 应显著变小: " + wireBodyLen);
+        assertEquals(0x1F, frame[ProtocolConstants.HEADER_LENGTH] & 0xFF, "gzip 魔数字节 1");
+        assertEquals(0x8B, frame[ProtocolConstants.HEADER_LENGTH + 1] & 0xFF, "gzip 魔数字节 2");
+
+        ZRpcMessage back = decodeOne(frame);
+        assertEquals(ProtocolConstants.COMPRESS_GZIP, back.getCompression());
+        assertArrayEquals(body, back.getBody());
+        assertEquals(body.length, back.getBodyLength());
+    }
+
+    @Test
+    @DisplayName("未知压缩标志：解码抛协议异常，不把乱码当 body 交出去")
+    void unknownCompressionIsRejected() {
+        byte[] frame = snapshot(encode(request(22L, "hello".getBytes(StandardCharsets.UTF_8))));
+        frame[7] = (byte) 0x7F;
+        EmbeddedChannel dec = new EmbeddedChannel(new ZRpcMessageDecoder());
+        Throwable t = feed(dec, frame, 0, frame.length);
+        assertTrue(t instanceof RpcException, "实际: " + t);
+        assertEquals(RpcException.PROTOCOL_EXCEPTION, ((RpcException) t).getCode());
+        assertNull(dec.readInbound());
+    }
+
     // ====================== attachments ======================
 
     @Test

@@ -10,7 +10,9 @@ import org.apache.logging.log4j.Logger;
 
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
+import java.io.IOException;
 import java.util.List;
+import java.util.zip.GZIPInputStream;
 
 /**
  * Z-RPC 消息解码器
@@ -64,16 +66,16 @@ public class ZRpcMessageDecoder extends ByteToMessageDecoder {
             message.setAttachments(readAttachments(headerBytes));
         }
 
-        // 读 body
-        if (message.getBodyLength() > 0) {
-            if (in.readableBytes() < message.getBodyLength()) {
+        // 读 body（线上长度是压缩后的长度，解压后 setBody 会把 bodyLength 更新为逻辑长度）
+        int wireBodyLength = message.getBodyLength();
+        if (wireBodyLength > 0) {
+            if (in.readableBytes() < wireBodyLength) {
                 in.resetReaderIndex();
                 return;
             }
-            byte[] bodyBytes = new byte[message.getBodyLength()];
+            byte[] bodyBytes = new byte[wireBodyLength];
             in.readBytes(bodyBytes);
-            // TODO: 解压
-            message.setBody(bodyBytes);
+            message.setBody(decompress(message.getCompression(), bodyBytes));
         }
 
         if (log.isDebugEnabled()) {
@@ -81,6 +83,20 @@ public class ZRpcMessageDecoder extends ByteToMessageDecoder {
                     message.getMessageType(), message.getRequestId(), message.getBodyLength());
         }
         out.add(message);
+    }
+
+    private static byte[] decompress(byte compression, byte[] body) {
+        if (compression == ProtocolConstants.COMPRESS_NONE) {
+            return body;
+        }
+        if (compression != ProtocolConstants.COMPRESS_GZIP) {
+            throw RpcException.protocol("Unsupported compression: " + compression);
+        }
+        try (GZIPInputStream gis = new GZIPInputStream(new ByteArrayInputStream(body))) {
+            return gis.readAllBytes();
+        } catch (IOException e) {
+            throw RpcException.protocol("Failed to gunzip RPC body: " + e.getMessage());
+        }
     }
 
     /**
