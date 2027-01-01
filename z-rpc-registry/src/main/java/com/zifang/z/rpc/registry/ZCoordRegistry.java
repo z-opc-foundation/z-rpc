@@ -313,7 +313,8 @@ public class ZCoordRegistry implements RegistryService, AutoCloseable {
         for (ServiceWatcher watcher : watchers.values()) {
             try {
                 watcher.close();
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                log.debug("Failed to close watcher on destroy", e);
             }
         }
         watchers.clear();
@@ -321,7 +322,8 @@ public class ZCoordRegistry implements RegistryService, AutoCloseable {
         if (ownsClient) {
             try {
                 client.close();
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                log.debug("Failed to close z-coord client on destroy", e);
             }
         }
         log.info("ZCoordRegistry destroyed (namespace={})", namespace);
@@ -412,7 +414,8 @@ public class ZCoordRegistry implements RegistryService, AutoCloseable {
     private void safeRevoke(long leaseId) {
         try {
             client.leaseRevoke(leaseId);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            log.debug("Failed to revoke z-coord lease {} during cleanup", leaseId, e);
         }
     }
 
@@ -550,7 +553,8 @@ public class ZCoordRegistry implements RegistryService, AutoCloseable {
             if (h != null) {
                 try {
                     h.close();
-                } catch (Exception ignored) {
+                } catch (Exception e) {
+                    log.debug("Failed to close watch for {}", serviceKey, e);
                 }
             }
         }

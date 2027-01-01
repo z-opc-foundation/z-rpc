@@ -2,6 +2,8 @@ package com.zifang.z.rpc.cluster;
 
 import com.zifang.z.rpc.common.URL;
 import com.zifang.z.rpc.invoke.Invoker;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.util.Collections;
 import java.util.List;
@@ -11,6 +13,8 @@ import java.util.List;
  * 持有固定的 Invoker 列表，不与注册中心交互
  */
 public class StaticDirectory<T> implements Directory<T> {
+
+    private static final Logger LOG = LogManager.getLogger(StaticDirectory.class);
 
     private final Class<T> interfaceClass;
     private final URL consumerUrl;
@@ -49,7 +53,9 @@ public class StaticDirectory<T> implements Directory<T> {
         for (Invoker<T> invoker : invokers) {
             try {
                 invoker.destroy();
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                LOG.debug("Failed to destroy invoker for {}", interfaceClass, e);
+            }
         }
         invokers = Collections.emptyList();
     }
